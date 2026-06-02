@@ -26,7 +26,7 @@
 <body>
   <div id="root"></div>
   <script>
-const e = React.createElement;
+const _rc = React.createElement;
 const { useState, useEffect, useRef } = React;
 
 const DEMO_PASSWORD = "cairn2026";
@@ -85,19 +85,19 @@ function Login({ onLogin }) {
     if (pw === DEMO_PASSWORD) { onLogin(); }
     else { setErr(true); setShake(true); setTimeout(()=>setShake(false),500); }
   };
-  return e('div', {style:{height:"100vh",background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center"}},
-    e('div', {className: shake ? "shake" : "fadein", style:{background:"#fff",borderRadius:16,padding:"48px 40px",width:360,boxShadow:"0 24px 60px rgba(0,0,0,0.3)"}},
-      e('div', {style:{textAlign:"center",marginBottom:32}},
-        e('div', {style:{fontSize:36,fontWeight:700,color:"#0c1929",letterSpacing:"-1.5px"}}, "CAIRN"),
-        e('div', {style:{fontSize:11,color:"#94a3b8",letterSpacing:"2px",marginTop:4}}, "GOVERNANCE INTELLIGENCE")
+  return _rc('div', {style:{height:"100vh",background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center"}},
+    _rc('div', {className: shake ? "shake" : "fadein", style:{background:"#fff",borderRadius:16,padding:"48px 40px",width:360,boxShadow:"0 24px 60px rgba(0,0,0,0.3)"}},
+      _rc('div', {style:{textAlign:"center",marginBottom:32}},
+        _rc('div', {style:{fontSize:36,fontWeight:700,color:"#0c1929",letterSpacing:"-1.5px"}}, "CAIRN"),
+        _rc('div', {style:{fontSize:11,color:"#94a3b8",letterSpacing:"2px",marginTop:4}}, "GOVERNANCE INTELLIGENCE")
       ),
-      e('div', {style:{fontSize:13,color:"#64748b",marginBottom:8,fontWeight:500}}, "Demo Password"),
-      e('input', {type:"password", value:pw, onChange:ev=>{setPw(ev.target.value);setErr(false);}, onKeyDown:ev=>ev.key==="Enter"&&attempt(), placeholder:"Enter password",
+      _rc('div', {style:{fontSize:13,color:"#64748b",marginBottom:8,fontWeight:500}}, "Demo Password"),
+      _rc('input', {type:"password", value:pw, onChange:ev=>{setPw(ev.target.value);setErr(false);}, onKeyDown:ev=>ev.key==="Enter"&&attempt(), placeholder:"Enter password",
         style:{width:"100%",padding:"12px 16px",border:`1px solid ${err?"#dc2626":"#e0e3e8"}`,borderRadius:10,fontSize:14,outline:"none",fontFamily:"DM Sans",marginBottom:8}}),
-      err && e('div', {style:{fontSize:12,color:"#dc2626",marginBottom:8}}, "Incorrect password. Try again."),
-      e('button', {onClick:attempt, style:{width:"100%",padding:12,background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:14,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans",marginTop:4}},
+      err && _rc('div', {style:{fontSize:12,color:"#dc2626",marginBottom:8}}, "Incorrect password. Try again."),
+      _rc('button', {onClick:attempt, style:{width:"100%",padding:12,background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:14,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans",marginTop:4}},
         "Enter Dashboard →"),
-      e('div', {style:{textAlign:"center",marginTop:20,fontSize:11,color:"#cbd5e1"}}, "Investor Demo · Confidential")
+      _rc('div', {style:{textAlign:"center",marginTop:20,fontSize:11,color:"#cbd5e1"}}, "Investor Demo · Confidential")
     )
   );
 }
@@ -134,30 +134,30 @@ function AIPanel({ compact }) {
     setLoading(false);
   };
 
-  return e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column",height:compact?340:"100%"}},
-    e('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",alignItems:"center",gap:8}},
-      e('div', {className:"pulse", style:{width:8,height:8,borderRadius:"50%",background:"#16a34a"}}),
-      e('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "CAIRN AI Assistant"),
-      e('span', {style:{fontSize:10,color:"#94a3b8",marginLeft:4}}, "Powered by Claude")
+  return _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column",height:compact?340:"100%"}},
+    _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",alignItems:"center",gap:8}},
+      _rc('div', {className:"pulse", style:{width:8,height:8,borderRadius:"50%",background:"#16a34a"}}),
+      _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "CAIRN AI Assistant"),
+      _rc('span', {style:{fontSize:10,color:"#94a3b8",marginLeft:4}}, "Powered by Claude")
     ),
-    e('div', {style:{flex:1,padding:"16px 20px",overflow:"auto",maxHeight:compact?200:360}},
+    _rc('div', {style:{flex:1,padding:"16px 20px",overflow:"auto",maxHeight:compact?200:360}},
       ...msgs.map((m,i)=>
-        e('div', {key:i, style:{marginBottom:12,display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start"}},
-          e('div', {style:{maxWidth:"85%",padding:"10px 14px",borderRadius:10,fontSize:12,lineHeight:1.6,
+        _rc('div', {key:i, style:{marginBottom:12,display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start"}},
+          _rc('div', {style:{maxWidth:"85%",padding:"10px 14px",borderRadius:10,fontSize:12,lineHeight:1.6,
             background:m.role==="user"?"#0c1929":"#f8f9fb",color:m.role==="user"?"#fff":"#334155",
             borderBottomRightRadius:m.role==="user"?2:10,borderBottomLeftRadius:m.role==="user"?10:2}}, m.text)
         )
       ),
-      loading && e('div', {style:{display:"flex",gap:4,padding:"10px 14px",background:"#f8f9fb",borderRadius:10,width:"fit-content"}},
-        ...[0,1,2].map(i=>e('div', {key:i, style:{width:6,height:6,borderRadius:"50%",background:"#94a3b8",animation:`bounce 1s ease ${i*0.15}s infinite`}}))
+      loading && _rc('div', {style:{display:"flex",gap:4,padding:"10px 14px",background:"#f8f9fb",borderRadius:10,width:"fit-content"}},
+        ...[0,1,2].map(i=>_rc('div', {key:i, style:{width:6,height:6,borderRadius:"50%",background:"#94a3b8",animation:`bounce 1s ease ${i*0.15}s infinite`}}))
       ),
-      e('div', {ref:bottom})
+      _rc('div', {ref:bottom})
     ),
-    e('div', {style:{padding:"12px 16px",borderTop:"1px solid #f1f3f5",display:"flex",gap:8}},
-      e('input', {type:"text", placeholder:"Ask about compliance, filings, contracts...", value:input,
+    _rc('div', {style:{padding:"12px 16px",borderTop:"1px solid #f1f3f5",display:"flex",gap:8}},
+      _rc('input', {type:"text", placeholder:"Ask about compliance, filings, contracts...", value:input,
         onChange:ev=>setInput(ev.target.value), onKeyDown:ev=>ev.key==="Enter"&&send(),
         style:{flex:1,padding:"8px 12px",border:"1px solid #e0e3e8",borderRadius:8,fontSize:12,outline:"none",fontFamily:"DM Sans"}}),
-      e('button', {onClick:send, disabled:loading, style:{padding:"8px 16px",background:loading?"#94a3b8":"#0c1929",color:"#fff",border:"none",borderRadius:8,fontSize:12,cursor:loading?"not-allowed":"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "Send")
+      _rc('button', {onClick:send, disabled:loading, style:{padding:"8px 16px",background:loading?"#94a3b8":"#0c1929",color:"#fff",border:"none",borderRadius:8,fontSize:12,cursor:loading?"not-allowed":"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "Send")
     )
   );
 }
@@ -172,38 +172,38 @@ function Sidebar({ active, setActive, urgentCount }) {
     {id:"announce",icon:"◧",label:"Announcements"},
     {id:"advisors",icon:"◎",label:"Advisors"},
   ];
-  return e('div', {style:{width:220,background:"#0c1929",display:"flex",flexDirection:"column",flexShrink:0}},
-    e('div', {style:{padding:"24px 20px 20px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
-      e('div', {style:{fontSize:28,fontWeight:700,color:"#fff",letterSpacing:"-1px"}}, "CAIRN"),
-      e('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginTop:2,letterSpacing:"0.5px"}}, "GOVERNANCE INTELLIGENCE")
+  return _rc('div', {style:{width:220,background:"#0c1929",display:"flex",flexDirection:"column",flexShrink:0}},
+    _rc('div', {style:{padding:"24px 20px 20px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
+      _rc('div', {style:{fontSize:28,fontWeight:700,color:"#fff",letterSpacing:"-1px"}}, "CAIRN"),
+      _rc('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginTop:2,letterSpacing:"0.5px"}}, "GOVERNANCE INTELLIGENCE")
     ),
-    e('div', {style:{padding:"16px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
-      e('div', {style:{background:"rgba(255,255,255,0.06)",borderRadius:8,padding:"10px 12px"}},
-        e('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginBottom:2}}, "ACTIVE COMPANY"),
-        e('div', {style:{fontSize:14,fontWeight:600,color:"#fff"}},
-          COMPANY.ticker, e('span', {style:{fontSize:11,fontWeight:400,color:"rgba(255,255,255,0.5)"}}, " · " + COMPANY.exchange)
+    _rc('div', {style:{padding:"16px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
+      _rc('div', {style:{background:"rgba(255,255,255,0.06)",borderRadius:8,padding:"10px 12px"}},
+        _rc('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginBottom:2}}, "ACTIVE COMPANY"),
+        _rc('div', {style:{fontSize:14,fontWeight:600,color:"#fff"}},
+          COMPANY.ticker, _rc('span', {style:{fontSize:11,fontWeight:400,color:"rgba(255,255,255,0.5)"}}, " · " + COMPANY.exchange)
         ),
-        e('div', {style:{fontSize:12,color:"rgba(255,255,255,0.5)",marginTop:2}}, COMPANY.name)
+        _rc('div', {style:{fontSize:12,color:"rgba(255,255,255,0.5)",marginTop:2}}, COMPANY.name)
       )
     ),
-    e('nav', {style:{padding:"12px 8px",flex:1}},
+    _rc('nav', {style:{padding:"12px 8px",flex:1}},
       ...tabs.map(t=>
-        e('div', {key:t.id, onClick:()=>setActive(t.id),
+        _rc('div', {key:t.id, onClick:()=>setActive(t.id),
           style:{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",borderRadius:8,cursor:"pointer",marginBottom:2,
             background:active===t.id?"rgba(255,255,255,0.08)":"transparent",
             color:active===t.id?"#fff":"rgba(255,255,255,0.45)"}},
-          e('span', {style:{fontSize:16,width:20,textAlign:"center"}}, t.icon),
-          e('span', {style:{fontSize:13,fontWeight:active===t.id?600:400}}, t.label),
-          t.id==="compliance"&&urgentCount>0 && e('span', {style:{marginLeft:"auto",background:"#dc2626",color:"#fff",fontSize:10,fontWeight:700,padding:"2px 7px",borderRadius:10}}, urgentCount)
+          _rc('span', {style:{fontSize:16,width:20,textAlign:"center"}}, t.icon),
+          _rc('span', {style:{fontSize:13,fontWeight:active===t.id?600:400}}, t.label),
+          t.id==="compliance"&&urgentCount>0 && _rc('span', {style:{marginLeft:"auto",background:"#dc2626",color:"#fff",fontSize:10,fontWeight:700,padding:"2px 7px",borderRadius:10}}, urgentCount)
         )
       )
     ),
-    e('div', {style:{padding:"16px 12px",borderTop:"1px solid rgba(255,255,255,0.06)"}},
-      e('div', {style:{display:"flex",alignItems:"center",gap:10,padding:"8px 12px"}},
-        e('div', {style:{width:32,height:32,borderRadius:"50%",background:"#1e3a5f",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:600,color:"#64b5f6"}}, "JC"),
-        e('div', null,
-          e('div', {style:{fontSize:12,fontWeight:600,color:"#fff"}}, COMPANY.ceo),
-          e('div', {style:{fontSize:10,color:"rgba(255,255,255,0.4)"}}, "CEO & Director")
+    _rc('div', {style:{padding:"16px 12px",borderTop:"1px solid rgba(255,255,255,0.06)"}},
+      _rc('div', {style:{display:"flex",alignItems:"center",gap:10,padding:"8px 12px"}},
+        _rc('div', {style:{width:32,height:32,borderRadius:"50%",background:"#1e3a5f",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:600,color:"#64b5f6"}}, "JC"),
+        _rc('div', null,
+          _rc('div', {style:{fontSize:12,fontWeight:600,color:"#fff"}}, COMPANY.ceo),
+          _rc('div', {style:{fontSize:10,color:"rgba(255,255,255,0.4)"}}, "CEO & Director")
         )
       )
     )
@@ -224,20 +224,20 @@ function TopBar({ q, setQ, setTab, deadlines }) {
     ];
     setResults(r); setShow(r.length>0);
   },[q]);
-  return e('div', {style:{padding:"16px 28px",background:"#fff",borderBottom:"1px solid #e8eaed",display:"flex",alignItems:"center",gap:16,flexShrink:0,position:"relative",zIndex:10}},
-    e('div', {style:{flex:1,position:"relative"}},
-      e('input', {type:"text", placeholder:"Search filings, documents, compliance...", value:q,
+  return _rc('div', {style:{padding:"16px 28px",background:"#fff",borderBottom:"1px solid #e8eaed",display:"flex",alignItems:"center",gap:16,flexShrink:0,position:"relative",zIndex:10}},
+    _rc('div', {style:{flex:1,position:"relative"}},
+      _rc('input', {type:"text", placeholder:"Search filings, documents, compliance...", value:q,
         onChange:ev=>setQ(ev.target.value), onFocus:()=>results.length>0&&setShow(true), onBlur:()=>setTimeout(()=>setShow(false),200),
         style:{width:"100%",padding:"10px 16px 10px 36px",border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,outline:"none",background:"#f8f9fb",fontFamily:"DM Sans"}}),
-      e('span', {style:{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",color:"#9ca3af",fontSize:14}}, "⌕"),
-      show && e('div', {style:{position:"absolute",top:"calc(100% + 8px)",left:0,right:0,background:"#fff",borderRadius:12,border:"1px solid #e0e3e8",boxShadow:"0 8px 24px rgba(0,0,0,0.12)",zIndex:50,overflow:"hidden"}},
+      _rc('span', {style:{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",color:"#9ca3af",fontSize:14}}, "⌕"),
+      show && _rc('div', {style:{position:"absolute",top:"calc(100% + 8px)",left:0,right:0,background:"#fff",borderRadius:12,border:"1px solid #e0e3e8",boxShadow:"0 8px 24px rgba(0,0,0,0.12)",zIndex:50,overflow:"hidden"}},
         ...["Compliance","Filings","Documents"].map(cat=>{
           const cr = results.filter(r=>r._cat===cat);
           if (!cr.length) return null;
-          return e('div', {key:cat},
-            e('div', {style:{padding:"8px 16px",fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",background:"#f8f9fb"}}, cat),
+          return _rc('div', {key:cat},
+            _rc('div', {style:{padding:"8px 16px",fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",background:"#f8f9fb"}}, cat),
             ...cr.map((r,i)=>
-              e('div', {key:i, onMouseDown:()=>{setTab(r._tab);setQ("");setShow(false);},
+              _rc('div', {key:i, onMouseDown:()=>{setTab(r._tab);setQ("");setShow(false);},
                 style:{padding:"10px 16px",cursor:"pointer",fontSize:13,color:"#0f172a",borderTop:"1px solid #f1f3f5"}},
                 r.title||r.name)
             )
@@ -245,9 +245,9 @@ function TopBar({ q, setQ, setTab, deadlines }) {
         })
       )
     ),
-    e('div', {style:{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"#64748b"}},
-      e('span', {style:{padding:"6px 12px",background:"#f0fdf4",color:"#16a34a",borderRadius:6,fontWeight:600,fontSize:11}}, "● " + COMPANY.status),
-      e('span', {style:{padding:"6px 12px",background:"#f8f9fb",borderRadius:6}}, "MCap: " + COMPANY.mcap)
+    _rc('div', {style:{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"#64748b"}},
+      _rc('span', {style:{padding:"6px 12px",background:"#f0fdf4",color:"#16a34a",borderRadius:6,fontWeight:600,fontSize:11}}, "● " + COMPANY.status),
+      _rc('span', {style:{padding:"6px 12px",background:"#f8f9fb",borderRadius:6}}, "MCap: " + COMPANY.mcap)
     )
   );
 }
@@ -260,86 +260,86 @@ function DashboardTab({ deadlines, setTab }) {
     {label:"Active documents",value:"47",sub:"6 contracts expiring <90d",color:"#2563eb",bg:"#eff6ff"},
     {label:"MRR / ARR",value:"$1,049",sub:"$12,588 ARR · Starter Plan",color:"#16a34a",bg:"#f0fdf4"},
   ];
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16,marginBottom:24}},
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16,marginBottom:24}},
       ...cards.map((c,i)=>
-        e('div', {key:i, style:{background:"#fff",borderRadius:12,padding:20,border:"1px solid #e8eaed",position:"relative",overflow:"hidden"}},
-          e('div', {style:{position:"absolute",top:0,left:0,right:0,height:3,background:c.color}}),
-          e('div', {style:{fontSize:11,color:"#64748b",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:8}}, c.label),
-          e('div', {style:{fontSize:32,fontWeight:700,color:"#0f172a",lineHeight:1}}, c.value),
-          e('div', {style:{fontSize:12,color:"#94a3b8",marginTop:6}}, c.sub)
+        _rc('div', {key:i, style:{background:"#fff",borderRadius:12,padding:20,border:"1px solid #e8eaed",position:"relative",overflow:"hidden"}},
+          _rc('div', {style:{position:"absolute",top:0,left:0,right:0,height:3,background:c.color}}),
+          _rc('div', {style:{fontSize:11,color:"#64748b",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:8}}, c.label),
+          _rc('div', {style:{fontSize:32,fontWeight:700,color:"#0f172a",lineHeight:1}}, c.value),
+          _rc('div', {style:{fontSize:12,color:"#94a3b8",marginTop:6}}, c.sub)
         )
       )
     ),
-    e('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}},
-      e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        e('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          e('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Compliance deadlines"),
-          e('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("compliance")}, "View all →")
+    _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}},
+      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Compliance deadlines"),
+          _rc('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("compliance")}, "View all →")
         ),
-        e('div', {style:{maxHeight:320,overflow:"auto"}},
+        _rc('div', {style:{maxHeight:320,overflow:"auto"}},
           ...deadlines.filter(d=>d.status!=="Complete").map(d=>
-            e('div', {key:d.id, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"flex-start",gap:12,cursor:"pointer"}},
-              e('div', {style:{width:8,height:8,borderRadius:"50%",background:sev[d.severity],marginTop:6,flexShrink:0}}),
-              e('div', {style:{flex:1}},
-                e('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:2}}, d.title),
-                e('div', {style:{fontSize:11,color:"#94a3b8"}}, d.rule),
-                e('div', {style:{fontSize:10,fontWeight:500,padding:"2px 8px",borderRadius:4,marginTop:4,display:"inline-block",background:sevBg[d.severity],color:sev[d.severity]}}, d.status)
+            _rc('div', {key:d.id, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"flex-start",gap:12,cursor:"pointer"}},
+              _rc('div', {style:{width:8,height:8,borderRadius:"50%",background:sev[d.severity],marginTop:6,flexShrink:0}}),
+              _rc('div', {style:{flex:1}},
+                _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:2}}, d.title),
+                _rc('div', {style:{fontSize:11,color:"#94a3b8"}}, d.rule),
+                _rc('div', {style:{fontSize:10,fontWeight:500,padding:"2px 8px",borderRadius:4,marginTop:4,display:"inline-block",background:sevBg[d.severity],color:sev[d.severity]}}, d.status)
               ),
-              e('div', {style:{textAlign:"right",flexShrink:0}},
-                e('div', {style:{fontSize:13,fontWeight:600,color:sev[d.severity]}}, d.daysLeft+"d"),
-                e('div', {style:{fontSize:10,color:"#94a3b8"}}, d.due)
+              _rc('div', {style:{textAlign:"right",flexShrink:0}},
+                _rc('div', {style:{fontSize:13,fontWeight:600,color:sev[d.severity]}}, d.daysLeft+"d"),
+                _rc('div', {style:{fontSize:10,color:"#94a3b8"}}, d.due)
               )
             )
           )
         )
       ),
-      e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        e('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          e('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Recent SEDAR+ filings"),
-          e('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("filings")}, "View all →")
+      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Recent SEDAR+ filings"),
+          _rc('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("filings")}, "View all →")
         ),
         ...FILINGS.map((f,i)=>
-          e('div', {key:i, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",cursor:"pointer"}},
-            e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:4}},
-              e('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",flex:1,marginRight:12}}, f.title),
-              f.risk!=="none" && e('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk],flexShrink:0}}, f.risk+" risk")
+          _rc('div', {key:i, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",cursor:"pointer"}},
+            _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:4}},
+              _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",flex:1,marginRight:12}}, f.title),
+              f.risk!=="none" && _rc('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk],flexShrink:0}}, f.risk+" risk")
             ),
-            e('div', {style:{fontSize:11,color:"#94a3b8"}},
-              e('span', {style:{padding:"1px 6px",background:"#f1f3f5",borderRadius:3,marginRight:8,fontSize:10,fontWeight:500}}, f.type),
+            _rc('div', {style:{fontSize:11,color:"#94a3b8"}},
+              _rc('span', {style:{padding:"1px 6px",background:"#f1f3f5",borderRadius:3,marginRight:8,fontSize:10,fontWeight:500}}, f.type),
               f.date
             )
           )
         )
       )
     ),
-    e('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}},
-      e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        e('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          e('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Document vault"),
-          e('button', {onClick:()=>setTab("vault"), style:{fontSize:11,color:"#fff",background:"#0c1929",border:"none",padding:"6px 14px",borderRadius:6,cursor:"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "+ Upload")
+    _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}},
+      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Document vault"),
+          _rc('button', {onClick:()=>setTab("vault"), style:{fontSize:11,color:"#fff",background:"#0c1929",border:"none",padding:"6px 14px",borderRadius:6,cursor:"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "+ Upload")
         ),
-        e('div', {style:{maxHeight:260,overflow:"auto"}},
+        _rc('div', {style:{maxHeight:260,overflow:"auto"}},
           ...DOCUMENTS_INIT.map((d,i)=>
-            e('div', {key:i, style:{padding:"12px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-              e('div', {style:{width:32,height:32,borderRadius:6,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,flexShrink:0}}, docIcon[d.type]||"◧"),
-              e('div', {style:{flex:1,minWidth:0}},
-                e('div', {style:{fontSize:12,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
-                e('div', {style:{fontSize:10,color:"#94a3b8"}}, d.type+" · Exp: "+d.expiry)
+            _rc('div', {key:i, style:{padding:"12px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
+              _rc('div', {style:{width:32,height:32,borderRadius:6,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,flexShrink:0}}, docIcon[d.type]||"◧"),
+              _rc('div', {style:{flex:1,minWidth:0}},
+                _rc('div', {style:{fontSize:12,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
+                _rc('div', {style:{fontSize:10,color:"#94a3b8"}}, d.type+" · Exp: "+d.expiry)
               )
             )
           )
         )
       ),
-      e(AIPanel, {compact:true})
+      _rc(AIPanel, {compact:true})
     ),
-    e('div', {style:{marginTop:20,background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:"16px 20px"}},
-      e('div', {style:{fontSize:11,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:12}}, "Professional service providers"),
-      e('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16}},
+    _rc('div', {style:{marginTop:20,background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:"16px 20px"}},
+      _rc('div', {style:{fontSize:11,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:12}}, "Professional service providers"),
+      _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16}},
         ...ADVISORS.map((a,i)=>
-          e('div', {key:i, style:{padding:"10px 14px",background:"#f8f9fb",borderRadius:8}},
-            e('div', {style:{fontSize:10,color:"#94a3b8",marginBottom:2,fontWeight:500}}, a.role),
-            e('div', {style:{fontSize:12,fontWeight:500,color:"#334155"}}, a.name)
+          _rc('div', {key:i, style:{padding:"10px 14px",background:"#f8f9fb",borderRadius:8}},
+            _rc('div', {style:{fontSize:10,color:"#94a3b8",marginBottom:2,fontWeight:500}}, a.role),
+            _rc('div', {style:{fontSize:12,fontWeight:500,color:"#334155"}}, a.name)
           )
         )
       )
@@ -354,17 +354,17 @@ function ComplianceTab({ deadlines, setDeadlines }) {
   const filters = ["all","critical","urgent","warning","normal"];
   const visible = filter==="all" ? deadlines : deadlines.filter(d=>d.severity===filter);
   const markComplete = id => setDeadlines(p=>p.map(d=>d.id===id?{...d,status:"Complete",severity:"normal"}:d));
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      e('div', null,
-        e('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Compliance Deadlines"),
-        e('div', {style:{fontSize:13,color:"#64748b",marginTop:2}},
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
+      _rc('div', null,
+        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Compliance Deadlines"),
+        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}},
           deadlines.filter(d=>d.status!=="Complete").length+" active · "+deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length+" urgent"
         )
       ),
-      e('div', {style:{display:"flex",gap:6}},
+      _rc('div', {style:{display:"flex",gap:6}},
         ...filters.map(f=>
-          e('button', {key:f, onClick:()=>setFilter(f),
+          _rc('button', {key:f, onClick:()=>setFilter(f),
             style:{padding:"6px 14px",borderRadius:8,border:"1px solid",fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",textTransform:"capitalize",
               background:filter===f?(f==="all"?"#0c1929":sevBg[f]||"#0c1929"):"#fff",
               color:filter===f?(f==="all"?"#fff":sev[f]||"#fff"):"#64748b",
@@ -373,31 +373,31 @@ function ComplianceTab({ deadlines, setDeadlines }) {
         )
       )
     ),
-    e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
       ...visible.map((d,i)=>
-        e('div', {key:d.id},
-          e('div', {onClick:()=>setExpanded(expanded===d.id?null:d.id),
+        _rc('div', {key:d.id},
+          _rc('div', {onClick:()=>setExpanded(expanded===d.id?null:d.id),
             style:{padding:"16px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,cursor:"pointer",opacity:d.status==="Complete"?0.6:1}},
-            e('div', {style:{width:10,height:10,borderRadius:"50%",background:d.status==="Complete"?"#16a34a":sev[d.severity],flexShrink:0}}),
-            e('div', {style:{flex:1}},
-              e('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a"}}, d.title),
-              e('div', {style:{fontSize:12,color:"#94a3b8",marginTop:2}}, d.rule+" · Due "+d.due)
+            _rc('div', {style:{width:10,height:10,borderRadius:"50%",background:d.status==="Complete"?"#16a34a":sev[d.severity],flexShrink:0}}),
+            _rc('div', {style:{flex:1}},
+              _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a"}}, d.title),
+              _rc('div', {style:{fontSize:12,color:"#94a3b8",marginTop:2}}, d.rule+" · Due "+d.due)
             ),
-            e('div', {style:{display:"flex",alignItems:"center",gap:10}},
-              e('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:d.status==="Complete"?"#f0fdf4":sevBg[d.severity],color:d.status==="Complete"?"#16a34a":sev[d.severity]}},
+            _rc('div', {style:{display:"flex",alignItems:"center",gap:10}},
+              _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:d.status==="Complete"?"#f0fdf4":sevBg[d.severity],color:d.status==="Complete"?"#16a34a":sev[d.severity]}},
                 d.status==="Complete"?"✓ Complete":d.status),
-              e('span', {style:{fontSize:14,fontWeight:700,color:d.status==="Complete"?"#16a34a":sev[d.severity],minWidth:36,textAlign:"right"}},
+              _rc('span', {style:{fontSize:14,fontWeight:700,color:d.status==="Complete"?"#16a34a":sev[d.severity],minWidth:36,textAlign:"right"}},
                 d.status==="Complete"?"—":d.daysLeft+"d"),
-              e('span', {style:{fontSize:12,color:"#94a3b8"}}, expanded===d.id?"▲":"▼")
+              _rc('span', {style:{fontSize:12,color:"#94a3b8"}}, expanded===d.id?"▲":"▼")
             )
           ),
-          expanded===d.id && e('div', {style:{padding:"16px 20px 20px 42px",background:"#fafbfc",borderBottom:"1px solid #f1f3f5"}},
-            e('div', {style:{fontSize:12,color:"#64748b",marginBottom:12,lineHeight:1.6}},
-              e('strong', null, "Regulatory reference:"), " "+d.rule, e('br'),
-              e('strong', null, "Current status:"), " "+d.status, e('br'),
-              e('strong', null, "Due date:"), " "+d.due+" ("+d.daysLeft+" days remaining)"
+          expanded===d.id && _rc('div', {style:{padding:"16px 20px 20px 42px",background:"#fafbfc",borderBottom:"1px solid #f1f3f5"}},
+            _rc('div', {style:{fontSize:12,color:"#64748b",marginBottom:12,lineHeight:1.6}},
+              _rc('strong', null, "Regulatory reference:"), " "+d.rule, _rc('br'),
+              _rc('strong', null, "Current status:"), " "+d.status, _rc('br'),
+              _rc('strong', null, "Due date:"), " "+d.due+" ("+d.daysLeft+" days remaining)"
             ),
-            d.status!=="Complete" && e('button', {onClick:ev=>{ev.stopPropagation();markComplete(d.id);},
+            d.status!=="Complete" && _rc('button', {onClick:ev=>{ev.stopPropagation();markComplete(d.id);},
               style:{padding:"8px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
               "✓ Mark as Complete")
           )
@@ -414,41 +414,41 @@ function FilingsTab() {
   const [selected, setSelected] = useState(null);
   const types = ["All","News Release","Financial Statements","MD&A","Insider Report"];
   const visible = FILINGS.filter(f=>(typeFilter==="All"||f.type===typeFilter)&&f.title.toLowerCase().includes(search.toLowerCase()));
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a",marginBottom:4}}, "SEDAR+ Filings"),
-    e('div', {style:{fontSize:13,color:"#64748b",marginBottom:20}}, FILINGS.length+" total filings on record"),
-    e('div', {style:{display:"flex",gap:12,marginBottom:16,flexWrap:"wrap"}},
-      e('input', {placeholder:"Search filings...", value:search, onChange:ev=>setSearch(ev.target.value),
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a",marginBottom:4}}, "SEDAR+ Filings"),
+    _rc('div', {style:{fontSize:13,color:"#64748b",marginBottom:20}}, FILINGS.length+" total filings on record"),
+    _rc('div', {style:{display:"flex",gap:12,marginBottom:16,flexWrap:"wrap"}},
+      _rc('input', {placeholder:"Search filings...", value:search, onChange:ev=>setSearch(ev.target.value),
         style:{flex:1,minWidth:200,padding:"10px 16px",border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,outline:"none",fontFamily:"DM Sans",background:"#f8f9fb"}}),
-      e('div', {style:{display:"flex",gap:6,flexWrap:"wrap"}},
+      _rc('div', {style:{display:"flex",gap:6,flexWrap:"wrap"}},
         ...types.map(t=>
-          e('button', {key:t, onClick:()=>setType(t),
+          _rc('button', {key:t, onClick:()=>setType(t),
             style:{padding:"8px 14px",borderRadius:8,border:"1px solid",fontSize:11,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",whiteSpace:"nowrap",
               background:typeFilter===t?"#0c1929":"#fff",color:typeFilter===t?"#fff":"#64748b",borderColor:typeFilter===t?"#0c1929":"#e0e3e8"}},
             t)
         )
       )
     ),
-    e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-      visible.length===0 && e('div', {style:{padding:40,textAlign:"center",color:"#94a3b8",fontSize:14}}, "No filings match your search."),
+    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+      visible.length===0 && _rc('div', {style:{padding:40,textAlign:"center",color:"#94a3b8",fontSize:14}}, "No filings match your search."),
       ...visible.map((f,i)=>
-        e('div', {key:f.id, onClick:()=>setSelected(selected&&selected.id===f.id?null:f),
+        _rc('div', {key:f.id, onClick:()=>setSelected(selected&&selected.id===f.id?null:f),
           style:{padding:"16px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",cursor:"pointer"}},
-          e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},
-            e('div', {style:{flex:1,marginRight:16}},
-              e('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
-              e('div', {style:{display:"flex",gap:8,alignItems:"center"}},
-                e('span', {style:{padding:"2px 8px",background:"#f1f3f5",borderRadius:4,fontSize:11,fontWeight:500,color:"#64748b"}}, f.type),
-                e('span', {style:{fontSize:12,color:"#94a3b8"}}, f.date)
+          _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},
+            _rc('div', {style:{flex:1,marginRight:16}},
+              _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
+              _rc('div', {style:{display:"flex",gap:8,alignItems:"center"}},
+                _rc('span', {style:{padding:"2px 8px",background:"#f1f3f5",borderRadius:4,fontSize:11,fontWeight:500,color:"#64748b"}}, f.type),
+                _rc('span', {style:{fontSize:12,color:"#94a3b8"}}, f.date)
               )
             ),
-            f.risk!=="none" && e('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
+            f.risk!=="none" && _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
           ),
-          selected&&selected.id===f.id && e('div', {style:{marginTop:12,padding:"12px 16px",background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#64748b",lineHeight:1.7}},
-            e('strong', null, "Filing type:"), " "+f.type, e('br'),
-            e('strong', null, "Filed:"), " "+f.date, e('br'),
-            e('strong', null, "Risk level:"), " "+(f.risk==="none"?"Standard":f.risk), e('br'),
-            e('a', {href:"https://www.sedarplus.ca",target:"_blank",rel:"noreferrer",style:{color:"#2563eb",fontSize:12,marginTop:8,display:"inline-block"}}, "View on SEDAR+ →")
+          selected&&selected.id===f.id && _rc('div', {style:{marginTop:12,padding:"12px 16px",background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#64748b",lineHeight:1.7}},
+            _rc('strong', null, "Filing type:"), " "+f.type, _rc('br'),
+            _rc('strong', null, "Filed:"), " "+f.date, _rc('br'),
+            _rc('strong', null, "Risk level:"), " "+(f.risk==="none"?"Standard":f.risk), _rc('br'),
+            _rc('a', {href:"https://www.sedarplus.ca",target:"_blank",rel:"noreferrer",style:{color:"#2563eb",fontSize:12,marginTop:8,display:"inline-block"}}, "View on SEDAR+ →")
           )
         )
       )
@@ -467,46 +467,46 @@ function VaultTab() {
     const newDocs = files.map((f,i)=>({id:docs.length+i+1,name:f.name.replace(/\.[^.]+$/,""),type:"Contract",uploaded:new Date().toISOString().split("T")[0],expiry:"—"}));
     setDocs(p=>[...newDocs,...p]);
   };
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      e('div', null,
-        e('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Document Vault"),
-        e('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, docs.length+" documents stored")
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
+      _rc('div', null,
+        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Document Vault"),
+        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, docs.length+" documents stored")
       ),
-      e('button', {onClick:()=>setViewMode(viewMode==="list"?"grid":"list"),
+      _rc('button', {onClick:()=>setViewMode(viewMode==="list"?"grid":"list"),
         style:{padding:"8px 14px",background:"#f1f5f9",border:"none",borderRadius:8,fontSize:12,cursor:"pointer",fontFamily:"DM Sans",color:"#64748b"}},
         viewMode==="list"?"⊞ Grid":"☰ List")
     ),
-    e('div', {onDragOver:ev=>{ev.preventDefault();setDragging(true);}, onDragLeave:()=>setDragging(false), onDrop:handleDrop,
+    _rc('div', {onDragOver:ev=>{ev.preventDefault();setDragging(true);}, onDragLeave:()=>setDragging(false), onDrop:handleDrop,
       style:{border:`2px dashed ${dragging?"#2563eb":"#e0e3e8"}`,borderRadius:12,padding:28,textAlign:"center",marginBottom:20,background:dragging?"#eff6ff":"#fafbfc",transition:"all 0.2s",cursor:"pointer"}},
-      e('div', {style:{fontSize:28,marginBottom:8}}, "⬆"),
-      e('div', {style:{fontSize:13,fontWeight:500,color:dragging?"#2563eb":"#64748b"}}, "Drop files here to upload to vault"),
-      e('div', {style:{fontSize:11,color:"#94a3b8",marginTop:4}}, "PDF, DOCX, XLSX supported")
+      _rc('div', {style:{fontSize:28,marginBottom:8}}, "⬆"),
+      _rc('div', {style:{fontSize:13,fontWeight:500,color:dragging?"#2563eb":"#64748b"}}, "Drop files here to upload to vault"),
+      _rc('div', {style:{fontSize:11,color:"#94a3b8",marginTop:4}}, "PDF, DOCX, XLSX supported")
     ),
     viewMode==="list"
-      ? e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+      ? _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
           ...docs.map((d,i)=>{
             const exp = d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
-            return e('div', {key:d.id, style:{padding:"14px 20px",borderBottom:i<docs.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:14,cursor:"pointer"}},
-              e('div', {style:{width:36,height:36,borderRadius:8,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0}}, docIcon[d.type]||"◧"),
-              e('div', {style:{flex:1,minWidth:0}},
-                e('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
-                e('div', {style:{fontSize:11,color:"#94a3b8",marginTop:2}}, d.type+" · Uploaded "+d.uploaded)
+            return _rc('div', {key:d.id, style:{padding:"14px 20px",borderBottom:i<docs.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:14,cursor:"pointer"}},
+              _rc('div', {style:{width:36,height:36,borderRadius:8,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0}}, docIcon[d.type]||"◧"),
+              _rc('div', {style:{flex:1,minWidth:0}},
+                _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
+                _rc('div', {style:{fontSize:11,color:"#94a3b8",marginTop:2}}, d.type+" · Uploaded "+d.uploaded)
               ),
               exp
-                ? e('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:"#fef2f2",color:"#dc2626"}}, "Exp: "+d.expiry)
-                : e('span', {style:{fontSize:11,color:"#94a3b8"}}, "Exp: "+d.expiry)
+                ? _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:"#fef2f2",color:"#dc2626"}}, "Exp: "+d.expiry)
+                : _rc('span', {style:{fontSize:11,color:"#94a3b8"}}, "Exp: "+d.expiry)
             );
           })
         )
-      : e('div', {style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}},
+      : _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}},
           ...docs.map(d=>{
             const exp = d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
-            return e('div', {key:d.id, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:16,cursor:"pointer"}},
-              e('div', {style:{fontSize:28,marginBottom:10}}, docIcon[d.type]||"◧"),
-              e('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:4}}, d.name),
-              e('div', {style:{fontSize:11,color:"#94a3b8",marginBottom:8}}, d.type),
-              exp && e('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:"#fef2f2",color:"#dc2626"}}, "Expiring soon")
+            return _rc('div', {key:d.id, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:16,cursor:"pointer"}},
+              _rc('div', {style:{fontSize:28,marginBottom:10}}, docIcon[d.type]||"◧"),
+              _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:4}}, d.name),
+              _rc('div', {style:{fontSize:11,color:"#94a3b8",marginBottom:8}}, d.type),
+              exp && _rc('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:"#fef2f2",color:"#dc2626"}}, "Expiring soon")
             );
           })
         )
@@ -537,41 +537,41 @@ function AnnounceTab() {
     } catch(ex) { setDraft("Error generating draft. Please try again."); }
     setGenerating(false);
   };
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      e('div', null,
-        e('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Announcements"),
-        e('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "News release history for "+COMPANY.ticker)
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
+      _rc('div', null,
+        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Announcements"),
+        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "News release history for "+COMPANY.ticker)
       ),
-      e('button', {onClick:()=>setShowModal(true),
+      _rc('button', {onClick:()=>setShowModal(true),
         style:{padding:"10px 20px",background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
         "+ Draft New Announcement")
     ),
-    e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
+    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
       ...releases.map((f,i)=>
-        e('div', {key:f.id, style:{padding:"18px 20px",borderBottom:i<releases.length-1?"1px solid #f1f3f5":"none",display:"flex",gap:16,alignItems:"flex-start"}},
-          e('div', {style:{width:2,background:riskColor[f.risk]||"#94a3b8",borderRadius:2,alignSelf:"stretch",flexShrink:0,minHeight:40}}),
-          e('div', {style:{flex:1}},
-            e('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
-            e('div', {style:{fontSize:12,color:"#94a3b8"}}, f.date+" · SEDAR+ Filed")
+        _rc('div', {key:f.id, style:{padding:"18px 20px",borderBottom:i<releases.length-1?"1px solid #f1f3f5":"none",display:"flex",gap:16,alignItems:"flex-start"}},
+          _rc('div', {style:{width:2,background:riskColor[f.risk]||"#94a3b8",borderRadius:2,alignSelf:"stretch",flexShrink:0,minHeight:40}}),
+          _rc('div', {style:{flex:1}},
+            _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
+            _rc('div', {style:{fontSize:12,color:"#94a3b8"}}, f.date+" · SEDAR+ Filed")
           ),
-          f.risk!=="none" && e('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
+          f.risk!=="none" && _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
         )
       )
     ),
-    showModal && e('div', {style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},
-      e('div', {style:{background:"#fff",borderRadius:16,width:560,maxHeight:"80vh",overflow:"auto",padding:28}},
-        e('div', {style:{display:"flex",justifyContent:"space-between",marginBottom:16}},
-          e('div', {style:{fontSize:16,fontWeight:700,color:"#0f172a"}}, "Draft New Announcement"),
-          e('button', {onClick:()=>setShowModal(false), style:{background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#94a3b8"}}, "✕")
+    showModal && _rc('div', {style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},
+      _rc('div', {style:{background:"#fff",borderRadius:16,width:560,maxHeight:"80vh",overflow:"auto",padding:28}},
+        _rc('div', {style:{display:"flex",justifyContent:"space-between",marginBottom:16}},
+          _rc('div', {style:{fontSize:16,fontWeight:700,color:"#0f172a"}}, "Draft New Announcement"),
+          _rc('button', {onClick:()=>setShowModal(false), style:{background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#94a3b8"}}, "✕")
         ),
-        e('textarea', {value:draft, onChange:ev=>setDraft(ev.target.value), placeholder:"Write your announcement here, or click Generate Draft below...",
+        _rc('textarea', {value:draft, onChange:ev=>setDraft(ev.target.value), placeholder:"Write your announcement here, or click Generate Draft below...",
           style:{width:"100%",minHeight:240,padding:14,border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,fontFamily:"DM Sans",lineHeight:1.6,outline:"none",resize:"vertical"}}),
-        e('div', {style:{display:"flex",gap:10,marginTop:14}},
-          e('button', {onClick:generateDraft, disabled:generating,
+        _rc('div', {style:{display:"flex",gap:10,marginTop:14}},
+          _rc('button', {onClick:generateDraft, disabled:generating,
             style:{flex:1,padding:10,background:generating?"#94a3b8":"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:generating?"not-allowed":"pointer",fontFamily:"DM Sans"}},
             generating?"Generating…":"✦ Generate Draft with AI"),
-          e('button', {onClick:()=>setShowModal(false),
+          _rc('button', {onClick:()=>setShowModal(false),
             style:{padding:"10px 20px",background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:10,fontSize:13,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans"}},
             "Close")
         )
@@ -590,37 +590,37 @@ function AdvisorsTab() {
     setAdvisors(p=>[...p,{...form,initials:form.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}]);
     setForm({role:"",name:"",contact:""}); setShowAdd(false);
   };
-  return e('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    e('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      e('div', null,
-        e('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Professional Advisors"),
-        e('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "Service providers for "+COMPANY.name)
+  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
+    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
+      _rc('div', null,
+        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Professional Advisors"),
+        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "Service providers for "+COMPANY.name)
       ),
-      e('button', {onClick:()=>setShowAdd(!showAdd),
+      _rc('button', {onClick:()=>setShowAdd(!showAdd),
         style:{padding:"10px 20px",background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
         "+ Add Advisor")
     ),
-    showAdd && e('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,marginBottom:20}},
-      e('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a",marginBottom:14}}, "New Advisor"),
-      e('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
+    showAdd && _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,marginBottom:20}},
+      _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a",marginBottom:14}}, "New Advisor"),
+      _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
         ...[["Role","role","e.g. Legal Counsel"],["Name","name","Firm or person name"],["Contact","contact","email@example.com"]].map(([label,key,ph])=>
-          e('div', {key:key},
-            e('div', {style:{fontSize:11,fontWeight:500,color:"#64748b",marginBottom:4}}, label),
-            e('input', {value:form[key], onChange:ev=>setForm(p=>({...p,[key]:ev.target.value})), placeholder:ph,
+          _rc('div', {key:key},
+            _rc('div', {style:{fontSize:11,fontWeight:500,color:"#64748b",marginBottom:4}}, label),
+            _rc('input', {value:form[key], onChange:ev=>setForm(p=>({...p,[key]:ev.target.value})), placeholder:ph,
               style:{width:"100%",padding:"10px 12px",border:"1px solid #e0e3e8",borderRadius:8,fontSize:13,outline:"none",fontFamily:"DM Sans"}})
           )
         )
       ),
-      e('button', {onClick:addAdvisor, style:{marginTop:14,padding:"10px 20px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}, "Add Advisor")
+      _rc('button', {onClick:addAdvisor, style:{marginTop:14,padding:"10px 20px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}, "Add Advisor")
     ),
-    e('div', {style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:16}},
+    _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:16}},
       ...advisors.map((a,i)=>
-        e('div', {key:i, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,display:"flex",gap:16,alignItems:"flex-start"}},
-          e('div', {style:{width:44,height:44,borderRadius:10,background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:700,color:"#64b5f6",flexShrink:0}}, a.initials),
-          e('div', {style:{flex:1}},
-            e('div', {style:{fontSize:11,fontWeight:500,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:2}}, a.role),
-            e('div', {style:{fontSize:15,fontWeight:600,color:"#0f172a",marginBottom:4}}, a.name),
-            e('div', {style:{fontSize:12,color:"#2563eb"}}, a.contact)
+        _rc('div', {key:i, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,display:"flex",gap:16,alignItems:"flex-start"}},
+          _rc('div', {style:{width:44,height:44,borderRadius:10,background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:700,color:"#64b5f6",flexShrink:0}}, a.initials),
+          _rc('div', {style:{flex:1}},
+            _rc('div', {style:{fontSize:11,fontWeight:500,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:2}}, a.role),
+            _rc('div', {style:{fontSize:15,fontWeight:600,color:"#0f172a",marginBottom:4}}, a.name),
+            _rc('div', {style:{fontSize:12,color:"#2563eb"}}, a.contact)
           )
         )
       )
@@ -636,32 +636,32 @@ function App() {
   const [deadlines, setDeadlines] = useState(DEADLINES_INIT);
 
   const login = () => { try{sessionStorage.setItem("cairn_auth","1");}catch(ex){} setAuthed(true); };
-  if (!authed) return e(Login, {onLogin:login});
+  if (!authed) return _rc(Login, {onLogin:login});
 
   const urgentCount = deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length;
 
   const renderTab = () => {
     switch(tab) {
-      case "dashboard":  return e(DashboardTab, {deadlines, setTab});
-      case "compliance": return e(ComplianceTab, {deadlines, setDeadlines});
-      case "filings":    return e(FilingsTab);
-      case "vault":      return e(VaultTab);
-      case "announce":   return e(AnnounceTab);
-      case "advisors":   return e(AdvisorsTab);
-      default:           return e(DashboardTab, {deadlines, setTab});
+      case "dashboard":  return _rc(DashboardTab, {deadlines, setTab});
+      case "compliance": return _rc(ComplianceTab, {deadlines, setDeadlines});
+      case "filings":    return _rc(FilingsTab);
+      case "vault":      return _rc(VaultTab);
+      case "announce":   return _rc(AnnounceTab);
+      case "advisors":   return _rc(AdvisorsTab);
+      default:           return _rc(DashboardTab, {deadlines, setTab});
     }
   };
 
-  return e('div', {style:{fontFamily:"'DM Sans',sans-serif",display:"flex",height:"100vh",overflow:"hidden",background:"#f8f9fb"}},
-    e(Sidebar, {active:tab, setActive:setTab, urgentCount}),
-    e('div', {style:{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}},
-      e(TopBar, {q, setQ, setTab, deadlines}),
-      e('div', {style:{flex:1,overflow:"auto"}}, renderTab())
+  return _rc('div', {style:{fontFamily:"'DM Sans',sans-serif",display:"flex",height:"100vh",overflow:"hidden",background:"#f8f9fb"}},
+    _rc(Sidebar, {active:tab, setActive:setTab, urgentCount}),
+    _rc('div', {style:{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}},
+      _rc(TopBar, {q, setQ, setTab, deadlines}),
+      _rc('div', {style:{flex:1,overflow:"auto"}}, renderTab())
     )
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+ReactDOM.createRoot(document.getElementById('root')).render(_rc(App));
   </script>
 </body>
 </html>
