@@ -1,667 +1,1130 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAIRN — Governance Intelligence</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #root { height: 100%; }
-    body { font-family: 'DM Sans', sans-serif; overflow: hidden; }
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
-    @keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-    .shake { animation: shake 0.4s ease; }
-    .fadein { animation: fadein 0.4s ease; }
-    .pulse { animation: pulse 2s infinite; }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sentris — AI Governance Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body,#root{height:100%;}
+body{font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;background:#0a1628;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes radar{0%{opacity:0.6;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-  <script>
-const _rc = React.createElement;
-const { useState, useEffect, useRef } = React;
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef,useCallback}=React;
 
-const DEMO_PASSWORD = "cairn2026";
+const DEMO_PW="sentris2026";
+const COMPANY={ticker:"MNRL",name:"Mineral Exploration Corp.",exchange:"CSE",status:"Active Issuer",mcap:"$4.2M",ceo:"Michael Callas"};
 
-const COMPANY = {
-  ticker: "MNRL", name: "Mineral Exploration Corp.", exchange: "CSE",
-  status: "Active Issuer", mcap: "$4.2M", ceo: "James Chen",
-  counsel: "Cassels Brock & Blackwell LLP", auditor: "MNP LLP",
-  transferAgent: "Odyssey Trust Company",
-};
-
-const DEADLINES_INIT = [
-  { id:1, title:"Q1 Interim Financial Statements", rule:"NI 51-102 s.4.4", due:"2026-06-14", daysLeft:13, severity:"urgent", status:"In Progress" },
-  { id:2, title:"SEDI Filing — CEO Share Purchase (5,000 sh)", rule:"NI 55-104", due:"2026-06-08", daysLeft:7, severity:"critical", status:"Not Started" },
-  { id:3, title:"Annual General Meeting", rule:"BCBCA s.182", due:"2026-07-30", daysLeft:59, severity:"normal", status:"Planning" },
-  { id:4, title:"Management Information Circular", rule:"NI 51-102 s.9.1", due:"2026-07-09", daysLeft:38, severity:"warning", status:"Drafting" },
-  { id:5, title:"Annual Listing Fee — CSE", rule:"CSE Policy 1", due:"2026-08-15", daysLeft:75, severity:"normal", status:"Pending" },
-  { id:6, title:"Material Change Report — JV Agreement", rule:"NI 51-102 s.7.1", due:"2026-06-11", daysLeft:10, severity:"urgent", status:"Under Review" },
+const DEADLINES_DATA=[
+  {id:1,title:"SEDI Filing — CEO Share Purchase",rule:"NI 55-104",due:"2026-06-08",daysLeft:7,severity:"critical",status:"Not Started",owner:"Michael Callas",detail:"Insider must file on SEDI within 5 days of transaction. Failure triggers public default disclosure and potential MCTO."},
+  {id:2,title:"Q1 Interim Financial Statements",rule:"NI 51-102 s.4.4",due:"2026-06-14",daysLeft:13,severity:"urgent",status:"In Progress",owner:"MNP LLP",detail:"Must be filed on SEDAR+ within 60 days of quarter end. Auditor review required prior to filing."},
+  {id:3,title:"Material Change Report — JV Agreement",rule:"NI 51-102 s.7.1",due:"2026-06-11",daysLeft:10,severity:"urgent",status:"Under Review",owner:"Cassels Brock",detail:"Must be filed within 10 days of material change. Counsel review of JV terms required before disclosure."},
+  {id:4,title:"Management Information Circular",rule:"NI 51-102 s.9.1",due:"2026-07-09",daysLeft:38,severity:"warning",status:"Drafting",owner:"Michael Callas",detail:"Required 21 days before AGM. Board approval required. Transfer agent must coordinate mailing."},
+  {id:5,title:"Annual General Meeting",rule:"BCBCA s.182",due:"2026-07-30",daysLeft:59,severity:"normal",status:"Planning",owner:"Michael Callas",detail:"Must be held within 15 months of last AGM. Notice period is 21 days minimum for listed issuers."},
+  {id:6,title:"Annual Listing Fee — CSE",rule:"CSE Policy 1",due:"2026-08-15",daysLeft:75,severity:"normal",status:"Pending",owner:"Michael Callas",detail:"Annual fee based on market cap tier. Early payment may qualify for fee reduction — confirm with CSE."},
 ];
 
-const FILINGS = [
-  { id:1, date:"2026-05-28", type:"News Release", title:"Mineral Exploration Corp. Announces Phase 2 Drill Results", risk:"low" },
-  { id:2, date:"2026-05-15", type:"Financial Statements", title:"Annual Financial Statements — FY2025", risk:"none" },
-  { id:3, date:"2026-05-10", type:"MD&A", title:"Management Discussion & Analysis — FY2025", risk:"none" },
-  { id:4, date:"2026-04-22", type:"News Release", title:"MNRL Enters LOI for Joint Venture with Pacific Gold", risk:"medium" },
-  { id:5, date:"2026-04-01", type:"Insider Report", title:"SEDI — Director Acquisition (10,000 shares)", risk:"none" },
+const FILINGS_DATA=[
+  {id:1,date:"2026-05-28",type:"News Release",title:"Mineral Exploration Corp. Announces Phase 2 Drill Results",risk:"low"},
+  {id:2,date:"2026-05-15",type:"Financial Statements",title:"Annual Financial Statements — FY2025",risk:"none"},
+  {id:3,date:"2026-05-10",type:"MD&A",title:"Management Discussion & Analysis — FY2025",risk:"none"},
+  {id:4,date:"2026-04-22",type:"News Release",title:"MNRL Enters LOI for Joint Venture with Pacific Gold",risk:"medium"},
+  {id:5,date:"2026-04-01",type:"Insider Report",title:"SEDI — Director Acquisition (10,000 shares)",risk:"none"},
 ];
 
-const DOCUMENTS_INIT = [
-  { id:1, name:"Optionality Agreement — Pacific Gold JV", type:"Contract", uploaded:"2026-05-20", expiry:"2027-05-20" },
-  { id:2, name:"NDA — Banff Capital Advisors", type:"NDA", uploaded:"2026-04-12", expiry:"2027-04-12" },
-  { id:3, name:"Employment Agreement — CFO", type:"Employment", uploaded:"2026-01-15", expiry:"—" },
-  { id:4, name:"Mineral Claim License — Cariboo Region", type:"IP/License", uploaded:"2025-11-03", expiry:"2028-11-03" },
-  { id:5, name:"Transfer Agent Agreement — Odyssey Trust", type:"Contract", uploaded:"2025-09-01", expiry:"2026-09-01" },
-  { id:6, name:"Audit Engagement Letter — MNP LLP", type:"Contract", uploaded:"2025-08-15", expiry:"2026-08-15" },
+const DOCUMENTS_DATA=[
+  {id:1,name:"Optionality Agreement — Pacific Gold JV",type:"Contract",uploaded:"2026-05-20",expiry:"2027-05-20"},
+  {id:2,name:"NDA — Banff Capital Advisors",type:"NDA",uploaded:"2026-04-12",expiry:"2027-04-12"},
+  {id:3,name:"Employment Agreement — CFO",type:"Employment",uploaded:"2026-01-15",expiry:"—"},
+  {id:4,name:"Mineral Claim License — Cariboo Region",type:"IP/License",uploaded:"2025-11-03",expiry:"2028-11-03"},
+  {id:5,name:"Transfer Agent Agreement — Odyssey Trust",type:"Contract",uploaded:"2025-09-01",expiry:"2026-09-01"},
+  {id:6,name:"Audit Engagement Letter — MNP LLP",type:"Contract",uploaded:"2025-08-15",expiry:"2026-08-15"},
 ];
 
-const ADVISORS = [
-  { role:"Securities Counsel", name:"Cassels Brock & Blackwell LLP", contact:"securities@cassels.com", initials:"CB" },
-  { role:"Auditor", name:"MNP LLP", contact:"audit@mnp.ca", initials:"MN" },
-  { role:"Transfer Agent", name:"Odyssey Trust Company", contact:"info@odysseytrust.com", initials:"OT" },
-  { role:"Exchange Liaison", name:"Canadian Securities Exchange", contact:"listings@thecse.com", initials:"CS" },
+const ADVISORS_DATA=[
+  {role:"Securities Counsel",name:"Cassels Brock & Blackwell LLP",contact:"securities@cassels.com",initials:"CB",color:"#1e3a5f"},
+  {role:"Auditor",name:"MNP LLP",contact:"audit@mnp.ca",initials:"MN",color:"#1e4d3a"},
+  {role:"Transfer Agent",name:"Odyssey Trust Company",contact:"info@odysseytrust.com",initials:"OT",color:"#3d1f5e"},
+  {role:"Exchange Liaison",name:"Canadian Securities Exchange",contact:"listings@thecse.com",initials:"CS",color:"#4d2d00"},
 ];
 
-const sev = { critical:"#dc2626", urgent:"#ea580c", warning:"#d97706", normal:"#16a34a" };
-const sevBg = { critical:"#fef2f2", urgent:"#fff7ed", warning:"#fffbeb", normal:"#f0fdf4" };
-const riskColor = { medium:"#d97706", low:"#16a34a", none:"#94a3b8" };
-const docIcon = { Contract:"◫", NDA:"◩", "IP/License":"◈", Employment:"◧" };
+const RADAR_SIGNALS=[
+  {horizon:"30-day risk",category:"Regulatory",color:"#fef2f2",border:"#dc2626",textColor:"#991b1b",text:"AGM notice window opens in 31 days. Counsel engagement should begin this week to avoid timing risk on the Management Information Circular."},
+  {horizon:"60-day signal",category:"Capital",color:"#fffbeb",border:"#d97706",textColor:"#92400e",text:"Q2 reporting period ends Aug 14. Auditor should be briefed on JV transaction for disclosure planning before quarter close."},
+  {horizon:"90-day opportunity",category:"Board",color:"#f0fdf4",border:"#16a34a",textColor:"#166534",text:"CSE listing fee renewal due Aug 15. Early payment may qualify for a fee reduction — confirm with the exchange before Aug 1."},
+  {horizon:"Pattern detected",category:"Learning",color:"#f3f0ff",border:"#7c3aed",textColor:"#5b21b6",text:"SEDI filings for insider transactions have been delayed 3 times in 12 months. A standing reminder protocol would eliminate this recurring compliance risk."},
+];
 
-// ── LOGIN ──────────────────────────────────────────────────────────────────
-function Login({ onLogin }) {
-  const [pw, setPw] = useState("");
-  const [err, setErr] = useState(false);
-  const [shake, setShake] = useState(false);
-  const attempt = () => {
-    if (pw === DEMO_PASSWORD) { onLogin(); }
-    else { setErr(true); setShake(true); setTimeout(()=>setShake(false),500); }
+const LEARNING_PATTERNS=[
+  {bg:"#f3f0ff",text:"SEDI filings are consistently late when insider trades are confirmed verbally only — implement a written confirmation workflow for all insider transactions before execution."},
+  {bg:"#f0fdf4",text:"Board packets prepared less than 72 hours before meetings correlate with deferred resolutions and delayed decisions — build in a mandatory 7-day preparation buffer."},
+  {bg:"#fffbeb",text:"News releases sent to counsel fewer than 5 days before publication have required material rewrites 80% of the time — establish a 10-day counsel review standard."},
+  {bg:"#eff6ff",text:"Capital conversations stall when the investor deck has not been reviewed by counsel in the prior 90 days — schedule quarterly deck sign-offs proactively."},
+];
+
+const CAPITAL_CHECKS=[
+  {label:"Financials filed & current",done:true},
+  {label:"Transfer agent confirmed",done:true},
+  {label:"Auditor engaged",done:true},
+  {label:"Corporate registry clean",done:true},
+  {label:"SEDI filings up to date",done:false},
+  {label:"Board resolutions current",done:false},
+  {label:"Investor deck approved by counsel",done:null},
+  {label:"News release counsel sign-off",done:null},
+];
+
+const EXECUTION_TASKS=[
+  {title:"Q2 board packet — Noveris",status:"In Progress",owner:"Michael Callas",due:"Jun 12",statusColor:"#ea580c",statusBg:"#fff7ed"},
+  {title:"JV news release — counsel review",status:"Blocked",owner:"Cassels Brock",due:"Jun 11",statusColor:"#dc2626",statusBg:"#fef2f2",blocker:"NR draft not yet sent to counsel"},
+  {title:"AGM notice — shareholder mail",status:"Pending",owner:"Odyssey Trust",due:"Jul 9",statusColor:"#d97706",statusBg:"#fffbeb"},
+  {title:"SEDI filing — prior transaction",status:"Complete",owner:"Michael Callas",due:"May 28",statusColor:"#16a34a",statusBg:"#f0fdf4",done:true},
+];
+
+const BOARD_ITEMS=[
+  {title:"Q2 Board Package",status:"Pending Approval",due:"Jun 12",type:"Package",color:"#ea580c",bg:"#fff7ed"},
+  {title:"JV Transaction Resolution",status:"Drafted",due:"Jun 11",type:"Resolution",color:"#d97706",bg:"#fffbeb"},
+  {title:"AGM Notice & MIC Approval",status:"Not Started",due:"Jul 9",type:"Resolution",color:"#dc2626",bg:"#fef2f2"},
+  {title:"Annual Budget Resolution FY2027",status:"Complete",due:"May 1",type:"Budget",color:"#16a34a",bg:"#f0fdf4",done:true},
+];
+
+const sev={critical:"#dc2626",urgent:"#ea580c",warning:"#d97706",normal:"#16a34a"};
+const sevBg={critical:"#fef2f2",urgent:"#fff7ed",warning:"#fffbeb",normal:"#f0fdf4"};
+const riskColor={medium:"#d97706",low:"#16a34a",none:"#94a3b8"};
+
+const SYSTEM_PROMPT=`You are Sentris AI, an agentic governance intelligence assistant for Canadian public companies listed on the CSE and TSX-V. You help CEOs, directors, and corporate secretaries stay on top of:
+- Securities compliance deadlines (NI 51-102, NI 55-104, NI 54-101, BCBCA)
+- SEDAR+ filings and disclosure obligations
+- SEDI insider reporting requirements
+- Board governance, resolutions, and approval workflows
+- Capital readiness and investor engagement preparation
+- News release compliance and counsel routing
+- AGM planning and shareholder communication
+
+You are agentic: you proactively identify patterns, flag risks before they become problems, and suggest workflow improvements based on what you observe about this company.
+
+Be concise, specific, and cite the relevant rule or policy number when applicable. When you detect a pattern or recurring issue, say so clearly.
+
+Active company: Mineral Exploration Corp. (MNRL), CSE-listed, $4.2M market cap. CEO: Michael Callas. Counsel: Cassels Brock & Blackwell LLP. Auditor: MNP LLP. Transfer Agent: Odyssey Trust.
+
+Current urgent items: SEDI filing for CEO share purchase due in 7 days (not started), Q1 financials due in 13 days (in progress), Material Change Report for JV due in 10 days (under review).`;
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────
+function Login({onLogin}){
+  const[pw,setPw]=useState("");
+  const[err,setErr]=useState(false);
+  const[shake,setShake]=useState(false);
+  const attempt=()=>{
+    if(pw===DEMO_PW){onLogin();}
+    else{setErr(true);setShake(true);setTimeout(()=>setShake(false),500);}
   };
-  return _rc('div', {style:{height:"100vh",background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center"}},
-    _rc('div', {className: shake ? "shake" : "fadein", style:{background:"#fff",borderRadius:16,padding:"48px 40px",width:360,boxShadow:"0 24px 60px rgba(0,0,0,0.3)"}},
-      _rc('div', {style:{textAlign:"center",marginBottom:32}},
-        _rc('div', {style:{fontSize:36,fontWeight:700,color:"#0c1929",letterSpacing:"-1.5px"}}, "CAIRN"),
-        _rc('div', {style:{fontSize:11,color:"#94a3b8",letterSpacing:"2px",marginTop:4}}, "GOVERNANCE INTELLIGENCE")
-      ),
-      _rc('div', {style:{fontSize:13,color:"#64748b",marginBottom:8,fontWeight:500}}, "Demo Password"),
-      _rc('input', {type:"password", value:pw, onChange:ev=>{setPw(ev.target.value);setErr(false);}, onKeyDown:ev=>ev.key==="Enter"&&attempt(), placeholder:"Enter password",
-        style:{width:"100%",padding:"12px 16px",border:`1px solid ${err?"#dc2626":"#e0e3e8"}`,borderRadius:10,fontSize:14,outline:"none",fontFamily:"DM Sans",marginBottom:8}}),
-      err && _rc('div', {style:{fontSize:12,color:"#dc2626",marginBottom:8}}, "Incorrect password. Try again."),
-      _rc('button', {onClick:attempt, style:{width:"100%",padding:12,background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:14,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans",marginTop:4}},
-        "Enter Dashboard →"),
-      _rc('div', {style:{textAlign:"center",marginTop:20,fontSize:11,color:"#cbd5e1"}}, "Investor Demo · Confidential")
-    )
+  return(
+    <div style={{height:"100vh",background:"#0a1628",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:24}}>
+      <div style={{textAlign:"center"}}>
+        <div style={{fontSize:42,fontWeight:700,color:"#fff",letterSpacing:"-1.5px"}}>Sentris</div>
+        <div style={{fontSize:10,color:"rgba(255,255,255,0.35)",letterSpacing:"3px",marginTop:4}}>AI GOVERNANCE INTELLIGENCE</div>
+      </div>
+      <div style={{background:"#fff",borderRadius:16,padding:"36px 32px",width:340,animation:shake?"shake 0.4s ease":"fadein 0.5s ease"}}>
+        <div style={{fontSize:12,color:"#64748b",marginBottom:6,fontWeight:500}}>Investor Demo Access</div>
+        <input type="password" value={pw} onChange={e=>{setPw(e.target.value);setErr(false);}} onKeyDown={e=>e.key==="Enter"&&attempt()} placeholder="Enter password"
+          style={{width:"100%",padding:"11px 14px",border:`1.5px solid ${err?"#dc2626":"#e0e3e8"}`,borderRadius:9,fontSize:13,outline:"none",fontFamily:"DM Sans",marginBottom:8,transition:"border 0.15s"}}/>
+        {err&&<div style={{fontSize:11,color:"#dc2626",marginBottom:8}}>Incorrect password — try again</div>}
+        <button onClick={attempt} style={{width:"100%",padding:"11px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans",transition:"opacity 0.15s"}}
+          onMouseEnter={e=>e.target.style.opacity="0.85"} onMouseLeave={e=>e.target.style.opacity="1"}>
+          Enter Sentris →
+        </button>
+        <div style={{textAlign:"center",marginTop:16,fontSize:10,color:"#cbd5e1"}}>Confidential · Investor Preview</div>
+      </div>
+    </div>
   );
 }
 
-// ── AI PANEL ───────────────────────────────────────────────────────────────
-const SYSTEM = `You are CAIRN, an AI governance intelligence assistant for Canadian public companies on the CSE and TSX-V. Help with compliance deadlines, SEDAR+ filings, NI 51-102, SEDI insider reporting, and corporate governance. Be concise and cite rule numbers. Active company: Mineral Exploration Corp. (MNRL), CSE, $4.2M market cap, CEO James Chen.`;
+// ── AI PANEL ──────────────────────────────────────────────────────────────
+function AIPanel({compact,initialMsg}){
+  const defaultMsg=initialMsg||"Good morning Michael. You have 2 urgent compliance items this week. The SEDI filing for your share purchase is due in 7 days and has not been started. I'd recommend acting today — want me to walk you through the SEDI filing process?";
+  const[msgs,setMsgs]=useState([{role:"assistant",text:defaultMsg}]);
+  const[input,setInput]=useState("");
+  const[loading,setLoading]=useState(false);
+  const bottom=useRef(null);
+  useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"});},[msgs,loading]);
 
-function AIPanel({ compact }) {
-  const [msgs, setMsgs] = useState([{role:"assistant",text:"Good morning. You have 2 urgent compliance items this week. The SEDI filing for the CEO's share purchase is due June 8 — only 7 days away and not yet started. I'd recommend prioritizing this to avoid an MCTO risk. Want me to draft the SEDI filing details?"}]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const bottom = useRef(null);
-  useEffect(()=>{ bottom.current && bottom.current.scrollIntoView({behavior:"smooth"}); },[msgs,loading]);
-
-  const send = async () => {
-    if (!input.trim()||loading) return;
-    const userMsg = {role:"user",text:input};
-    setMsgs(p=>[...p,userMsg]); setInput(""); setLoading(true);
-    const apiKey = window.CAIRN_API_KEY;
-    if (!apiKey) {
-      setTimeout(()=>{ setMsgs(p=>[...p,{role:"assistant",text:"⚠️ AI responses require an Anthropic API key. Contact the administrator to enable live AI features."}]); setLoading(false); },800);
-      return;
+  const send=async()=>{
+    if(!input.trim()||loading)return;
+    const userMsg={role:"user",text:input};
+    setMsgs(p=>[...p,userMsg]);setInput("");setLoading(true);
+    const apiKey=window.SENTRIS_API_KEY;
+    if(!apiKey){
+      setTimeout(()=>{
+        setMsgs(p=>[...p,{role:"assistant",text:"⚠️ Live AI responses require an Anthropic API key. Add VITE_ANTHROPIC_API_KEY in your Vercel environment variables to enable the full agentic experience."}]);
+        setLoading(false);
+      },800);return;
     }
-    try {
-      const history = [...msgs,userMsg].map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.text}));
-      const res = await fetch("https://api.anthropic.com/v1/messages",{
+    try{
+      const history=[...msgs,userMsg].map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.text}));
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
         method:"POST",
         headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:800,system:SYSTEM,messages:history})
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:800,system:SYSTEM_PROMPT,messages:history})
       });
-      const data = await res.json();
-      setMsgs(p=>[...p,{role:"assistant",text:data.content&&data.content[0]&&data.content[0].text||"Sorry, no response."}]);
-    } catch(ex) { setMsgs(p=>[...p,{role:"assistant",text:"Connection error. Please try again."}]); }
+      const data=await res.json();
+      setMsgs(p=>[...p,{role:"assistant",text:data.content?.[0]?.text||"Sorry, no response."}]);
+    }catch{setMsgs(p=>[...p,{role:"assistant",text:"Connection error. Please try again."}]);}
     setLoading(false);
   };
 
-  return _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column",height:compact?340:"100%"}},
-    _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",alignItems:"center",gap:8}},
-      _rc('div', {className:"pulse", style:{width:8,height:8,borderRadius:"50%",background:"#16a34a"}}),
-      _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "CAIRN AI Assistant"),
-      _rc('span', {style:{fontSize:10,color:"#94a3b8",marginLeft:4}}, "Powered by Claude")
-    ),
-    _rc('div', {style:{flex:1,padding:"16px 20px",overflow:"auto",maxHeight:compact?200:360}},
-      ...msgs.map((m,i)=>
-        _rc('div', {key:i, style:{marginBottom:12,display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start"}},
-          _rc('div', {style:{maxWidth:"85%",padding:"10px 14px",borderRadius:10,fontSize:12,lineHeight:1.6,
-            background:m.role==="user"?"#0c1929":"#f8f9fb",color:m.role==="user"?"#fff":"#334155",
-            borderBottomRightRadius:m.role==="user"?2:10,borderBottomLeftRadius:m.role==="user"?10:2}}, m.text)
-        )
-      ),
-      loading && _rc('div', {style:{display:"flex",gap:4,padding:"10px 14px",background:"#f8f9fb",borderRadius:10,width:"fit-content"}},
-        ...[0,1,2].map(i=>_rc('div', {key:i, style:{width:6,height:6,borderRadius:"50%",background:"#94a3b8",animation:`bounce 1s ease ${i*0.15}s infinite`}}))
-      ),
-      _rc('div', {ref:bottom})
-    ),
-    _rc('div', {style:{padding:"12px 16px",borderTop:"1px solid #f1f3f5",display:"flex",gap:8}},
-      _rc('input', {type:"text", placeholder:"Ask about compliance, filings, contracts...", value:input,
-        onChange:ev=>setInput(ev.target.value), onKeyDown:ev=>ev.key==="Enter"&&send(),
-        style:{flex:1,padding:"8px 12px",border:"1px solid #e0e3e8",borderRadius:8,fontSize:12,outline:"none",fontFamily:"DM Sans"}}),
-      _rc('button', {onClick:send, disabled:loading, style:{padding:"8px 16px",background:loading?"#94a3b8":"#0c1929",color:"#fff",border:"none",borderRadius:8,fontSize:12,cursor:loading?"not-allowed":"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "Send")
-    )
+  const mh=compact?180:400;
+  return(
+    <div style={{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column",height:compact?300:"100%"}}>
+      <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
+        <div style={{width:7,height:7,borderRadius:"50%",background:"#16a34a",animation:"pulse 2s infinite"}}/>
+        <div style={{fontSize:13,fontWeight:600,color:"#0f172a"}}>Sentris AI</div>
+        <span style={{fontSize:10,color:"#94a3b8",marginLeft:2}}>powered by Claude</span>
+        <span style={{marginLeft:"auto",fontSize:9,fontWeight:700,padding:"2px 7px",borderRadius:4,background:"#f3f0ff",color:"#6d28d9"}}>AGENTIC</span>
+      </div>
+      <div style={{flex:1,overflow:"auto",padding:"12px 14px",maxHeight:mh,display:"flex",flexDirection:"column",gap:8}}>
+        {msgs.map((m,i)=>(
+          <div key={i} style={{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start"}}>
+            <div style={{maxWidth:"88%",padding:"9px 13px",borderRadius:9,fontSize:12,lineHeight:1.6,
+              background:m.role==="user"?"#0a1628":"#f8f9fb",color:m.role==="user"?"#fff":"#334155",
+              borderBottomRightRadius:m.role==="user"?2:9,borderBottomLeftRadius:m.role==="user"?9:2}}>
+              {m.text}
+            </div>
+          </div>
+        ))}
+        {loading&&<div style={{display:"flex",gap:4,padding:"9px 13px",background:"#f8f9fb",borderRadius:9,width:"fit-content"}}>
+          {[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:"#94a3b8",animation:`bounce 1s ease ${i*0.15}s infinite`}}/>)}
+        </div>}
+        <div ref={bottom}/>
+      </div>
+      <div style={{padding:"10px 12px",borderTop:"1px solid #f1f3f5",display:"flex",gap:7,flexShrink:0}}>
+        <input type="text" placeholder="Ask about compliance, board readiness, capital..." value={input}
+          onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()}
+          style={{flex:1,padding:"8px 11px",border:"1px solid #e0e3e8",borderRadius:8,fontSize:11,outline:"none",fontFamily:"DM Sans"}}/>
+        <button onClick={send} disabled={loading}
+          style={{padding:"8px 14px",background:loading?"#94a3b8":"#0a1628",color:"#fff",border:"none",borderRadius:8,fontSize:11,fontWeight:600,cursor:loading?"not-allowed":"pointer",fontFamily:"DM Sans"}}>
+          Send
+        </button>
+      </div>
+    </div>
   );
 }
 
-// ── SIDEBAR ────────────────────────────────────────────────────────────────
-function Sidebar({ active, setActive, urgentCount }) {
-  const tabs = [
-    {id:"dashboard",icon:"◈",label:"Dashboard"},
-    {id:"compliance",icon:"◉",label:"Compliance"},
-    {id:"filings",icon:"◫",label:"Filings"},
-    {id:"vault",icon:"▤",label:"Document Vault"},
-    {id:"announce",icon:"◧",label:"Announcements"},
-    {id:"advisors",icon:"◎",label:"Advisors"},
+// ── SIDEBAR ───────────────────────────────────────────────────────────────
+function Sidebar({active,setActive,urgentCount}){
+  const sections=[
+    {label:null,items:[{id:"dashboard",icon:"◈",label:"Dashboard"}]},
+    {label:"INTELLIGENCE",items:[
+      {id:"radar",icon:"◬",label:"Forward Radar",badge:"AI",badgeColor:"#7c3aed",badgeBg:"#ede9fe"},
+      {id:"learning",icon:"◑",label:"Learning Loop",badge:"AI",badgeColor:"#7c3aed",badgeBg:"#ede9fe"},
+    ]},
+    {label:"COMPLIANCE",items:[
+      {id:"compliance",icon:"◉",label:"Deadlines",urgent:urgentCount},
+      {id:"filings",icon:"◫",label:"Filings"},
+      {id:"vault",icon:"▤",label:"Document Vault"},
+    ]},
+    {label:"CAPITAL & BOARD",items:[
+      {id:"board",icon:"◎",label:"Board & Governance"},
+      {id:"capital",icon:"◐",label:"Capital Readiness"},
+      {id:"announce",icon:"◧",label:"Announcements"},
+    ]},
+    {label:"OPERATIONS",items:[
+      {id:"execution",icon:"◩",label:"Execution Tracker"},
+      {id:"advisors",icon:"◪",label:"Advisors & Counsel"},
+    ]},
   ];
-  return _rc('div', {style:{width:220,background:"#0c1929",display:"flex",flexDirection:"column",flexShrink:0}},
-    _rc('div', {style:{padding:"24px 20px 20px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
-      _rc('div', {style:{fontSize:28,fontWeight:700,color:"#fff",letterSpacing:"-1px"}}, "CAIRN"),
-      _rc('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginTop:2,letterSpacing:"0.5px"}}, "GOVERNANCE INTELLIGENCE")
-    ),
-    _rc('div', {style:{padding:"16px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)"}},
-      _rc('div', {style:{background:"rgba(255,255,255,0.06)",borderRadius:8,padding:"10px 12px"}},
-        _rc('div', {style:{fontSize:11,color:"rgba(255,255,255,0.4)",marginBottom:2}}, "ACTIVE COMPANY"),
-        _rc('div', {style:{fontSize:14,fontWeight:600,color:"#fff"}},
-          COMPANY.ticker, _rc('span', {style:{fontSize:11,fontWeight:400,color:"rgba(255,255,255,0.5)"}}, " · " + COMPANY.exchange)
-        ),
-        _rc('div', {style:{fontSize:12,color:"rgba(255,255,255,0.5)",marginTop:2}}, COMPANY.name)
-      )
-    ),
-    _rc('nav', {style:{padding:"12px 8px",flex:1}},
-      ...tabs.map(t=>
-        _rc('div', {key:t.id, onClick:()=>setActive(t.id),
-          style:{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",borderRadius:8,cursor:"pointer",marginBottom:2,
-            background:active===t.id?"rgba(255,255,255,0.08)":"transparent",
-            color:active===t.id?"#fff":"rgba(255,255,255,0.45)"}},
-          _rc('span', {style:{fontSize:16,width:20,textAlign:"center"}}, t.icon),
-          _rc('span', {style:{fontSize:13,fontWeight:active===t.id?600:400}}, t.label),
-          t.id==="compliance"&&urgentCount>0 && _rc('span', {style:{marginLeft:"auto",background:"#dc2626",color:"#fff",fontSize:10,fontWeight:700,padding:"2px 7px",borderRadius:10}}, urgentCount)
-        )
-      )
-    ),
-    _rc('div', {style:{padding:"16px 12px",borderTop:"1px solid rgba(255,255,255,0.06)"}},
-      _rc('div', {style:{display:"flex",alignItems:"center",gap:10,padding:"8px 12px"}},
-        _rc('div', {style:{width:32,height:32,borderRadius:"50%",background:"#1e3a5f",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:600,color:"#64b5f6"}}, "JC"),
-        _rc('div', null,
-          _rc('div', {style:{fontSize:12,fontWeight:600,color:"#fff"}}, COMPANY.ceo),
-          _rc('div', {style:{fontSize:10,color:"rgba(255,255,255,0.4)"}}, "CEO & Director")
-        )
-      )
-    )
+  return(
+    <div style={{width:218,background:"#0a1628",display:"flex",flexDirection:"column",flexShrink:0}}>
+      <div style={{padding:"22px 18px 16px",borderBottom:"1px solid rgba(255,255,255,0.06)"}}>
+        <div style={{fontSize:24,fontWeight:700,color:"#fff",letterSpacing:"-0.5px"}}>Sentris</div>
+        <div style={{fontSize:8.5,color:"rgba(255,255,255,0.3)",letterSpacing:"2.5px",marginTop:3}}>AI GOVERNANCE INTELLIGENCE</div>
+      </div>
+      <div style={{padding:"10px 10px",borderBottom:"1px solid rgba(255,255,255,0.06)"}}>
+        <div style={{background:"rgba(255,255,255,0.05)",borderRadius:8,padding:"9px 11px"}}>
+          <div style={{fontSize:9,color:"rgba(255,255,255,0.3)",marginBottom:2}}>ACTIVE COMPANY</div>
+          <div style={{fontSize:13,fontWeight:600,color:"#fff"}}>{COMPANY.ticker} <span style={{fontSize:10,fontWeight:400,color:"rgba(255,255,255,0.35)"}}>· {COMPANY.exchange}</span></div>
+          <div style={{fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>{COMPANY.name}</div>
+        </div>
+      </div>
+      <nav style={{padding:"8px 7px",flex:1,overflow:"auto"}}>
+        {sections.map((sec,si)=>(
+          <div key={si}>
+            {sec.label&&<div style={{fontSize:8,color:"rgba(255,255,255,0.2)",letterSpacing:"1.5px",padding:"10px 11px 4px",fontWeight:600}}>{sec.label}</div>}
+            {sec.items.map(item=>(
+              <div key={item.id} onClick={()=>setActive(item.id)}
+                style={{display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:7,cursor:"pointer",marginBottom:1,transition:"all 0.12s",
+                  background:active===item.id?"rgba(255,255,255,0.09)":"transparent",
+                  color:active===item.id?"#fff":"rgba(255,255,255,0.42)"}}>
+                <span style={{fontSize:13,width:18,textAlign:"center",flexShrink:0}}>{item.icon}</span>
+                <span style={{fontSize:11,fontWeight:active===item.id?600:400,flex:1}}>{item.label}</span>
+                {item.urgent>0&&<span style={{background:"#dc2626",color:"#fff",fontSize:8,fontWeight:700,padding:"1px 6px",borderRadius:8}}>{item.urgent}</span>}
+                {item.badge&&<span style={{background:item.badgeBg,color:item.badgeColor,fontSize:8,fontWeight:700,padding:"1px 6px",borderRadius:5}}>{item.badge}</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div style={{padding:"10px 8px",borderTop:"1px solid rgba(255,255,255,0.06)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,padding:"7px 10px"}}>
+          <div style={{width:30,height:30,borderRadius:"50%",background:"#1e3a5f",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:600,color:"#64b5f6",flexShrink:0}}>MC</div>
+          <div>
+            <div style={{fontSize:11,fontWeight:600,color:"#fff"}}>{COMPANY.ceo}</div>
+            <div style={{fontSize:9,color:"rgba(255,255,255,0.3)"}}>CEO & Director</div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-// ── TOPBAR ─────────────────────────────────────────────────────────────────
-function TopBar({ q, setQ, setTab, deadlines }) {
-  const [results, setResults] = useState([]);
-  const [show, setShow] = useState(false);
+// ── TOPBAR ────────────────────────────────────────────────────────────────
+function TopBar({q,setQ,setTab,deadlines}){
+  const[results,setResults]=useState([]);
+  const[show,setShow]=useState(false);
   useEffect(()=>{
-    if (!q.trim()) { setResults([]); setShow(false); return; }
-    const lq = q.toLowerCase();
-    const r = [
+    if(!q.trim()){setResults([]);setShow(false);return;}
+    const lq=q.toLowerCase();
+    const r=[
       ...deadlines.filter(d=>d.title.toLowerCase().includes(lq)).slice(0,2).map(d=>({...d,_cat:"Compliance",_tab:"compliance"})),
-      ...FILINGS.filter(f=>f.title.toLowerCase().includes(lq)).slice(0,2).map(f=>({...f,_cat:"Filings",_tab:"filings"})),
-      ...DOCUMENTS_INIT.filter(d=>d.name.toLowerCase().includes(lq)).slice(0,2).map(d=>({...d,_cat:"Documents",_tab:"vault"})),
+      ...FILINGS_DATA.filter(f=>f.title.toLowerCase().includes(lq)).slice(0,2).map(f=>({...f,_cat:"Filings",_tab:"filings"})),
+      ...DOCUMENTS_DATA.filter(d=>d.name.toLowerCase().includes(lq)).slice(0,2).map(d=>({...d,_cat:"Documents",_tab:"vault"})),
     ];
-    setResults(r); setShow(r.length>0);
-  },[q]);
-  return _rc('div', {style:{padding:"16px 28px",background:"#fff",borderBottom:"1px solid #e8eaed",display:"flex",alignItems:"center",gap:16,flexShrink:0,position:"relative",zIndex:10}},
-    _rc('div', {style:{flex:1,position:"relative"}},
-      _rc('input', {type:"text", placeholder:"Search filings, documents, compliance...", value:q,
-        onChange:ev=>setQ(ev.target.value), onFocus:()=>results.length>0&&setShow(true), onBlur:()=>setTimeout(()=>setShow(false),200),
-        style:{width:"100%",padding:"10px 16px 10px 36px",border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,outline:"none",background:"#f8f9fb",fontFamily:"DM Sans"}}),
-      _rc('span', {style:{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",color:"#9ca3af",fontSize:14}}, "⌕"),
-      show && _rc('div', {style:{position:"absolute",top:"calc(100% + 8px)",left:0,right:0,background:"#fff",borderRadius:12,border:"1px solid #e0e3e8",boxShadow:"0 8px 24px rgba(0,0,0,0.12)",zIndex:50,overflow:"hidden"}},
-        ...["Compliance","Filings","Documents"].map(cat=>{
-          const cr = results.filter(r=>r._cat===cat);
-          if (!cr.length) return null;
-          return _rc('div', {key:cat},
-            _rc('div', {style:{padding:"8px 16px",fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",background:"#f8f9fb"}}, cat),
-            ...cr.map((r,i)=>
-              _rc('div', {key:i, onMouseDown:()=>{setTab(r._tab);setQ("");setShow(false);},
-                style:{padding:"10px 16px",cursor:"pointer",fontSize:13,color:"#0f172a",borderTop:"1px solid #f1f3f5"}},
-                r.title||r.name)
-            )
-          );
-        })
-      )
-    ),
-    _rc('div', {style:{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"#64748b"}},
-      _rc('span', {style:{padding:"6px 12px",background:"#f0fdf4",color:"#16a34a",borderRadius:6,fontWeight:600,fontSize:11}}, "● " + COMPANY.status),
-      _rc('span', {style:{padding:"6px 12px",background:"#f8f9fb",borderRadius:6}}, "MCap: " + COMPANY.mcap)
-    )
+    setResults(r);setShow(r.length>0);
+  },[q,deadlines]);
+  return(
+    <div style={{padding:"12px 24px",background:"#fff",borderBottom:"1px solid #e8eaed",display:"flex",alignItems:"center",gap:12,flexShrink:0,position:"relative",zIndex:20}}>
+      <div style={{flex:1,position:"relative"}}>
+        <input type="text" placeholder="Search deadlines, filings, documents, advisors..." value={q}
+          onChange={e=>setQ(e.target.value)} onFocus={()=>results.length>0&&setShow(true)} onBlur={()=>setTimeout(()=>setShow(false),150)}
+          style={{width:"100%",padding:"9px 14px 9px 34px",border:"1px solid #e0e3e8",borderRadius:9,fontSize:12,outline:"none",background:"#f8f9fb",fontFamily:"DM Sans"}}/>
+        <span style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",color:"#9ca3af",fontSize:14}}>⌕</span>
+        {show&&(
+          <div style={{position:"absolute",top:"calc(100% + 6px)",left:0,right:0,background:"#fff",borderRadius:10,border:"1px solid #e0e3e8",boxShadow:"0 8px 24px rgba(0,0,0,0.1)",zIndex:50,overflow:"hidden"}}>
+            {["Compliance","Filings","Documents"].map(cat=>{
+              const cr=results.filter(r=>r._cat===cat);
+              if(!cr.length)return null;
+              return <div key={cat}>
+                <div style={{padding:"6px 14px",fontSize:9,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",background:"#f8f9fb"}}>{cat}</div>
+                {cr.map((r,i)=>(
+                  <div key={i} onMouseDown={()=>{setTab(r._tab);setQ("");setShow(false);}}
+                    style={{padding:"9px 14px",cursor:"pointer",fontSize:12,color:"#0f172a",borderTop:"1px solid #f1f3f5"}}
+                    onMouseEnter={e=>e.currentTarget.style.background="#f8f9fb"}
+                    onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                    {r.title||r.name}
+                  </div>
+                ))}
+              </div>;
+            })}
+          </div>
+        )}
+      </div>
+      <span style={{padding:"5px 10px",background:"#f0fdf4",color:"#16a34a",borderRadius:6,fontWeight:600,fontSize:10}}>● {COMPANY.status}</span>
+      <span style={{padding:"5px 10px",background:"#f8f9fb",borderRadius:6,fontSize:11,color:"#64748b",border:"1px solid #e8eaed"}}>MCap {COMPANY.mcap}</span>
+      <div style={{width:30,height:30,borderRadius:"50%",background:"#7c3aed",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff",cursor:"pointer",flexShrink:0,position:"relative"}}
+        title="Sentris AI active">
+        S
+        <div style={{position:"absolute",top:0,right:0,width:8,height:8,borderRadius:"50%",background:"#16a34a",border:"2px solid #fff"}}/>
+      </div>
+    </div>
   );
 }
 
-// ── DASHBOARD ──────────────────────────────────────────────────────────────
-function DashboardTab({ deadlines, setTab }) {
-  const cards = [
-    {label:"Compliance score",value:"74%",sub:"3 items need attention",color:"#ea580c",bg:"#fff7ed"},
-    {label:"Days to next deadline",value:"7",sub:"SEDI filing — CEO shares",color:"#dc2626",bg:"#fef2f2"},
-    {label:"Active documents",value:"47",sub:"6 contracts expiring <90d",color:"#2563eb",bg:"#eff6ff"},
-    {label:"MRR / ARR",value:"$1,049",sub:"$12,588 ARR · Starter Plan",color:"#16a34a",bg:"#f0fdf4"},
+// ── DASHBOARD ─────────────────────────────────────────────────────────────
+function DashboardTab({deadlines,setTab}){
+  const capitalScore=Math.round((CAPITAL_CHECKS.filter(c=>c.done===true).length/CAPITAL_CHECKS.length)*100);
+  const cards=[
+    {label:"Governance score",value:"74%",sub:"3 items need attention",color:"#ea580c"},
+    {label:"Next deadline",value:"7d",sub:"SEDI — CEO shares",color:"#dc2626"},
+    {label:"Forward radar",value:"3",sub:"AI signals flagged",color:"#7c3aed"},
+    {label:"Capital readiness",value:`${capitalScore}%`,sub:"4 items outstanding",color:"#2563eb"},
+    {label:"Learning loop",value:"12",sub:"patterns captured",color:"#16a34a"},
   ];
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16,marginBottom:24}},
-      ...cards.map((c,i)=>
-        _rc('div', {key:i, style:{background:"#fff",borderRadius:12,padding:20,border:"1px solid #e8eaed",position:"relative",overflow:"hidden"}},
-          _rc('div', {style:{position:"absolute",top:0,left:0,right:0,height:3,background:c.color}}),
-          _rc('div', {style:{fontSize:11,color:"#64748b",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:8}}, c.label),
-          _rc('div', {style:{fontSize:32,fontWeight:700,color:"#0f172a",lineHeight:1}}, c.value),
-          _rc('div', {style:{fontSize:12,color:"#94a3b8",marginTop:6}}, c.sub)
-        )
-      )
-    ),
-    _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}},
-      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Compliance deadlines"),
-          _rc('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("compliance")}, "View all →")
-        ),
-        _rc('div', {style:{maxHeight:320,overflow:"auto"}},
-          ...deadlines.filter(d=>d.status!=="Complete").map(d=>
-            _rc('div', {key:d.id, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"flex-start",gap:12,cursor:"pointer"}},
-              _rc('div', {style:{width:8,height:8,borderRadius:"50%",background:sev[d.severity],marginTop:6,flexShrink:0}}),
-              _rc('div', {style:{flex:1}},
-                _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:2}}, d.title),
-                _rc('div', {style:{fontSize:11,color:"#94a3b8"}}, d.rule),
-                _rc('div', {style:{fontSize:10,fontWeight:500,padding:"2px 8px",borderRadius:4,marginTop:4,display:"inline-block",background:sevBg[d.severity],color:sev[d.severity]}}, d.status)
-              ),
-              _rc('div', {style:{textAlign:"right",flexShrink:0}},
-                _rc('div', {style:{fontSize:13,fontWeight:600,color:sev[d.severity]}}, d.daysLeft+"d"),
-                _rc('div', {style:{fontSize:10,color:"#94a3b8"}}, d.due)
-              )
-            )
-          )
-        )
-      ),
-      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Recent SEDAR+ filings"),
-          _rc('span', {style:{fontSize:11,color:"#64748b",cursor:"pointer"}, onClick:()=>setTab("filings")}, "View all →")
-        ),
-        ...FILINGS.map((f,i)=>
-          _rc('div', {key:i, style:{padding:"14px 20px",borderBottom:"1px solid #f8f9fb",cursor:"pointer"}},
-            _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:4}},
-              _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",flex:1,marginRight:12}}, f.title),
-              f.risk!=="none" && _rc('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk],flexShrink:0}}, f.risk+" risk")
-            ),
-            _rc('div', {style:{fontSize:11,color:"#94a3b8"}},
-              _rc('span', {style:{padding:"1px 6px",background:"#f1f3f5",borderRadius:3,marginRight:8,fontSize:10,fontWeight:500}}, f.type),
-              f.date
-            )
-          )
-        )
-      )
-    ),
-    _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}},
-      _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-        _rc('div', {style:{padding:"16px 20px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}},
-          _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a"}}, "Document vault"),
-          _rc('button', {onClick:()=>setTab("vault"), style:{fontSize:11,color:"#fff",background:"#0c1929",border:"none",padding:"6px 14px",borderRadius:6,cursor:"pointer",fontWeight:600,fontFamily:"DM Sans"}}, "+ Upload")
-        ),
-        _rc('div', {style:{maxHeight:260,overflow:"auto"}},
-          ...DOCUMENTS_INIT.map((d,i)=>
-            _rc('div', {key:i, style:{padding:"12px 20px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-              _rc('div', {style:{width:32,height:32,borderRadius:6,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,flexShrink:0}}, docIcon[d.type]||"◧"),
-              _rc('div', {style:{flex:1,minWidth:0}},
-                _rc('div', {style:{fontSize:12,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
-                _rc('div', {style:{fontSize:10,color:"#94a3b8"}}, d.type+" · Exp: "+d.expiry)
-              )
-            )
-          )
-        )
-      ),
-      _rc(AIPanel, {compact:true})
-    ),
-    _rc('div', {style:{marginTop:20,background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:"16px 20px"}},
-      _rc('div', {style:{fontSize:11,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:12}}, "Professional service providers"),
-      _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16}},
-        ...ADVISORS.map((a,i)=>
-          _rc('div', {key:i, style:{padding:"10px 14px",background:"#f8f9fb",borderRadius:8}},
-            _rc('div', {style:{fontSize:10,color:"#94a3b8",marginBottom:2,fontWeight:500}}, a.role),
-            _rc('div', {style:{fontSize:12,fontWeight:500,color:"#334155"}}, a.name)
-          )
-        )
-      )
-    )
+  return(
+    <div style={{padding:"20px 24px",flex:1,overflow:"auto",display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}}>
+        {cards.map((c,i)=>(
+          <div key={i} style={{background:"#fff",borderRadius:10,padding:"14px 16px",border:"1px solid #e8eaed",position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:c.color}}/>
+            <div style={{fontSize:9,color:"#64748b",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>{c.label}</div>
+            <div style={{fontSize:26,fontWeight:700,color:"#0f172a",lineHeight:1}}>{c.value}</div>
+            <div style={{fontSize:10,color:"#94a3b8",marginTop:5}}>{c.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,flex:1}}>
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column"}}>
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}}>
+            <div style={{fontSize:12,fontWeight:600,color:"#0f172a"}}>Compliance deadlines</div>
+            <span style={{fontSize:10,color:"#64748b",cursor:"pointer"}} onClick={()=>setTab("compliance")}>View all →</span>
+          </div>
+          <div style={{flex:1,overflow:"auto"}}>
+            {deadlines.filter(d=>d.status!=="Complete").map(d=>(
+              <div key={d.id} style={{padding:"10px 16px",borderBottom:"1px solid #f8f9fb",display:"flex",alignItems:"flex-start",gap:9,cursor:"pointer"}}
+                onMouseEnter={e=>e.currentTarget.style.background="#fafbfc"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                <div style={{width:7,height:7,borderRadius:"50%",background:sev[d.severity],marginTop:5,flexShrink:0}}/>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:12,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.title}</div>
+                  <div style={{fontSize:10,color:"#94a3b8"}}>{d.rule}</div>
+                </div>
+                <div style={{fontSize:12,fontWeight:700,color:sev[d.severity],flexShrink:0}}>{d.daysLeft}d</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden",display:"flex",flexDirection:"column"}}>
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}}>
+            <div style={{fontSize:12,fontWeight:600,color:"#0f172a"}}>Forward radar</div>
+            <span style={{fontSize:9,fontWeight:700,padding:"2px 7px",borderRadius:4,background:"#f3f0ff",color:"#6d28d9",cursor:"pointer"}} onClick={()=>setTab("radar")}>AI →</span>
+          </div>
+          <div style={{flex:1,overflow:"auto",padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
+            {RADAR_SIGNALS.map((s,i)=>(
+              <div key={i} style={{padding:"9px 11px",background:s.color,borderRadius:7,borderLeft:`3px solid ${s.border}`}}>
+                <div style={{fontSize:9,fontWeight:600,color:s.textColor,marginBottom:2}}>{s.horizon} · {s.category}</div>
+                <div style={{fontSize:11,color:"#0f172a",lineHeight:1.5}}>{s.text.substring(0,80)}...</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <AIPanel compact={true}/>
+      </div>
+
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14}}>
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div style={{fontSize:12,fontWeight:600,color:"#0f172a"}}>Execution tracker</div>
+            <span style={{fontSize:10,color:"#64748b",cursor:"pointer"}} onClick={()=>setTab("execution")}>View all →</span>
+          </div>
+          {EXECUTION_TASKS.slice(0,3).map((t,i)=>(
+            <div key={i} style={{padding:"10px 16px",borderBottom:i<2?"1px solid #f8f9fb":"none",opacity:t.done?0.5:1}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
+                <div style={{fontSize:11,fontWeight:500,color:"#0f172a",textDecoration:t.done?"line-through":"none",flex:1,marginRight:8}}>{t.title}</div>
+                <span style={{fontSize:9,padding:"1px 7px",borderRadius:4,background:t.statusBg,color:t.statusColor,fontWeight:600,flexShrink:0}}>{t.status}</span>
+              </div>
+              <div style={{fontSize:10,color:"#94a3b8"}}>{t.owner} · {t.due}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div style={{fontSize:12,fontWeight:600,color:"#0f172a"}}>Learning loop</div>
+            <span style={{fontSize:9,fontWeight:700,padding:"2px 7px",borderRadius:4,background:"#f3f0ff",color:"#6d28d9",cursor:"pointer"}} onClick={()=>setTab("learning")}>AI →</span>
+          </div>
+          <div style={{padding:"10px 14px",display:"flex",flexDirection:"column",gap:7}}>
+            {LEARNING_PATTERNS.slice(0,2).map((p,i)=>(
+              <div key={i} style={{padding:"8px 10px",background:p.bg,borderRadius:7,fontSize:10,color:"#334155",lineHeight:1.5}}>
+                {p.text.substring(0,100)}...
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #f1f3f5",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div style={{fontSize:12,fontWeight:600,color:"#0f172a"}}>Capital readiness</div>
+            <span style={{fontSize:11,color:"#2563eb",fontWeight:600,cursor:"pointer"}} onClick={()=>setTab("capital")}>{capitalScore}% →</span>
+          </div>
+          <div style={{padding:"10px 16px",display:"flex",flexDirection:"column",gap:6}}>
+            {CAPITAL_CHECKS.map((c,i)=>(
+              <div key={i} style={{display:"flex",alignItems:"center",gap:7}}>
+                <span style={{fontSize:12,color:c.done===true?"#16a34a":c.done===false?"#dc2626":"#d97706",flexShrink:0,fontWeight:600}}>
+                  {c.done===true?"✓":c.done===false?"✗":"~"}
+                </span>
+                <span style={{fontSize:10,color:"#0f172a"}}>{c.label}</span>
+              </div>
+            ))}
+            <div style={{marginTop:6,background:"#f1f5f9",borderRadius:6,padding:"7px 10px"}}>
+              <div style={{background:"#e0e3e8",borderRadius:3,height:5,overflow:"hidden",marginBottom:4}}>
+                <div style={{width:`${capitalScore}%`,background:"#2563eb",height:"100%",borderRadius:3}}/>
+              </div>
+              <div style={{fontSize:9,color:"#2563eb",fontWeight:600}}>{capitalScore}% ready · 4 items outstanding</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:"12px 18px"}}>
+        <div style={{fontSize:9,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:10}}>Professional service providers</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12}}>
+          {ADVISORS_DATA.map((a,i)=>(
+            <div key={i} style={{padding:"9px 12px",background:"#f8f9fb",borderRadius:7}}>
+              <div style={{fontSize:9,color:"#94a3b8",marginBottom:2,fontWeight:500}}>{a.role}</div>
+              <div style={{fontSize:11,fontWeight:500,color:"#334155"}}>{a.name}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
-// ── COMPLIANCE ─────────────────────────────────────────────────────────────
-function ComplianceTab({ deadlines, setDeadlines }) {
-  const [filter, setFilter] = useState("all");
-  const [expanded, setExpanded] = useState(null);
-  const filters = ["all","critical","urgent","warning","normal"];
-  const visible = filter==="all" ? deadlines : deadlines.filter(d=>d.severity===filter);
-  const markComplete = id => setDeadlines(p=>p.map(d=>d.id===id?{...d,status:"Complete",severity:"normal"}:d));
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      _rc('div', null,
-        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Compliance Deadlines"),
-        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}},
-          deadlines.filter(d=>d.status!=="Complete").length+" active · "+deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length+" urgent"
-        )
-      ),
-      _rc('div', {style:{display:"flex",gap:6}},
-        ...filters.map(f=>
-          _rc('button', {key:f, onClick:()=>setFilter(f),
-            style:{padding:"6px 14px",borderRadius:8,border:"1px solid",fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",textTransform:"capitalize",
-              background:filter===f?(f==="all"?"#0c1929":sevBg[f]||"#0c1929"):"#fff",
-              color:filter===f?(f==="all"?"#fff":sev[f]||"#fff"):"#64748b",
-              borderColor:filter===f?(f==="all"?"#0c1929":sev[f]||"#0c1929"):"#e0e3e8"}},
-            f==="all"?"All":f.charAt(0).toUpperCase()+f.slice(1))
-        )
-      )
-    ),
-    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-      ...visible.map((d,i)=>
-        _rc('div', {key:d.id},
-          _rc('div', {onClick:()=>setExpanded(expanded===d.id?null:d.id),
-            style:{padding:"16px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,cursor:"pointer",opacity:d.status==="Complete"?0.6:1}},
-            _rc('div', {style:{width:10,height:10,borderRadius:"50%",background:d.status==="Complete"?"#16a34a":sev[d.severity],flexShrink:0}}),
-            _rc('div', {style:{flex:1}},
-              _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a"}}, d.title),
-              _rc('div', {style:{fontSize:12,color:"#94a3b8",marginTop:2}}, d.rule+" · Due "+d.due)
-            ),
-            _rc('div', {style:{display:"flex",alignItems:"center",gap:10}},
-              _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:d.status==="Complete"?"#f0fdf4":sevBg[d.severity],color:d.status==="Complete"?"#16a34a":sev[d.severity]}},
-                d.status==="Complete"?"✓ Complete":d.status),
-              _rc('span', {style:{fontSize:14,fontWeight:700,color:d.status==="Complete"?"#16a34a":sev[d.severity],minWidth:36,textAlign:"right"}},
-                d.status==="Complete"?"—":d.daysLeft+"d"),
-              _rc('span', {style:{fontSize:12,color:"#94a3b8"}}, expanded===d.id?"▲":"▼")
-            )
-          ),
-          expanded===d.id && _rc('div', {style:{padding:"16px 20px 20px 42px",background:"#fafbfc",borderBottom:"1px solid #f1f3f5"}},
-            _rc('div', {style:{fontSize:12,color:"#64748b",marginBottom:12,lineHeight:1.6}},
-              _rc('strong', null, "Regulatory reference:"), " "+d.rule, _rc('br'),
-              _rc('strong', null, "Current status:"), " "+d.status, _rc('br'),
-              _rc('strong', null, "Due date:"), " "+d.due+" ("+d.daysLeft+" days remaining)"
-            ),
-            d.status!=="Complete" && _rc('button', {onClick:ev=>{ev.stopPropagation();markComplete(d.id);},
-              style:{padding:"8px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
-              "✓ Mark as Complete")
-          )
-        )
-      )
-    )
+// ── FORWARD RADAR ─────────────────────────────────────────────────────────
+function RadarTab(){
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:20}}>
+        <div>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Forward Radar</div>
+            <span style={{fontSize:9,fontWeight:700,padding:"3px 8px",borderRadius:5,background:"#f3f0ff",color:"#6d28d9"}}>AI POWERED</span>
+          </div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>What is coming down the pike — 30, 60 and 90-day signals for {COMPANY.ticker}</div>
+        </div>
+        <AIPanel compact={true}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:14}}>
+        {RADAR_SIGNALS.map((s,i)=>(
+          <div key={i} style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+            <div style={{padding:"12px 16px",borderBottom:`3px solid ${s.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div style={{fontSize:11,fontWeight:700,color:s.textColor}}>{s.horizon}</div>
+              <span style={{fontSize:9,fontWeight:700,padding:"2px 8px",borderRadius:4,background:s.color,color:s.textColor}}>{s.category}</span>
+            </div>
+            <div style={{padding:"14px 16px"}}>
+              <div style={{fontSize:12,color:"#0f172a",lineHeight:1.7,marginBottom:10}}>{s.text}</div>
+              <div style={{display:"flex",gap:8}}>
+                <div style={{padding:"6px 12px",background:"#f1f5f9",borderRadius:7,fontSize:10,fontWeight:500,color:"#64748b",cursor:"pointer"}}>Mark actioned</div>
+                <div style={{padding:"6px 12px",background:"#0a1628",borderRadius:7,fontSize:10,fontWeight:600,color:"#fff",cursor:"pointer"}}>Ask Sentris AI →</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:"16px 20px"}}>
+        <div style={{fontSize:12,fontWeight:600,color:"#0f172a",marginBottom:4}}>90-day governance horizon</div>
+        <div style={{fontSize:11,color:"#64748b",marginBottom:14}}>All upcoming obligations and opportunities in sequence</div>
+        <div style={{display:"flex",flexDirection:"column",gap:0}}>
+          {[
+            {date:"Jun 8",label:"SEDI filing — CEO shares",color:"#dc2626",done:false},
+            {date:"Jun 11",label:"Material Change Report — JV Agreement",color:"#ea580c",done:false},
+            {date:"Jun 14",label:"Q1 Interim Financial Statements",color:"#ea580c",done:false},
+            {date:"Jul 9",label:"Management Information Circular",color:"#d97706",done:false},
+            {date:"Jul 30",label:"Annual General Meeting",color:"#2563eb",done:false},
+            {date:"Aug 14",label:"Q2 reporting period closes — auditor briefing",color:"#7c3aed",done:false},
+            {date:"Aug 15",label:"Annual CSE Listing Fee renewal",color:"#16a34a",done:false},
+          ].map((item,i,arr)=>(
+            <div key={i} style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+              <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:12}}>
+                <div style={{width:10,height:10,borderRadius:"50%",background:item.color,flexShrink:0,marginTop:2}}/>
+                {i<arr.length-1&&<div style={{width:2,background:"#e8eaed",flex:1,minHeight:24}}/>}
+              </div>
+              <div style={{paddingBottom:i<arr.length-1?12:0,flex:1}}>
+                <span style={{fontSize:10,fontWeight:600,color:item.color,marginRight:8}}>{item.date}</span>
+                <span style={{fontSize:11,color:"#0f172a"}}>{item.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
-// ── FILINGS ────────────────────────────────────────────────────────────────
-function FilingsTab() {
-  const [search, setSearch] = useState("");
-  const [typeFilter, setType] = useState("All");
-  const [selected, setSelected] = useState(null);
-  const types = ["All","News Release","Financial Statements","MD&A","Insider Report"];
-  const visible = FILINGS.filter(f=>(typeFilter==="All"||f.type===typeFilter)&&f.title.toLowerCase().includes(search.toLowerCase()));
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a",marginBottom:4}}, "SEDAR+ Filings"),
-    _rc('div', {style:{fontSize:13,color:"#64748b",marginBottom:20}}, FILINGS.length+" total filings on record"),
-    _rc('div', {style:{display:"flex",gap:12,marginBottom:16,flexWrap:"wrap"}},
-      _rc('input', {placeholder:"Search filings...", value:search, onChange:ev=>setSearch(ev.target.value),
-        style:{flex:1,minWidth:200,padding:"10px 16px",border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,outline:"none",fontFamily:"DM Sans",background:"#f8f9fb"}}),
-      _rc('div', {style:{display:"flex",gap:6,flexWrap:"wrap"}},
-        ...types.map(t=>
-          _rc('button', {key:t, onClick:()=>setType(t),
-            style:{padding:"8px 14px",borderRadius:8,border:"1px solid",fontSize:11,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",whiteSpace:"nowrap",
-              background:typeFilter===t?"#0c1929":"#fff",color:typeFilter===t?"#fff":"#64748b",borderColor:typeFilter===t?"#0c1929":"#e0e3e8"}},
-            t)
-        )
-      )
-    ),
-    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-      visible.length===0 && _rc('div', {style:{padding:40,textAlign:"center",color:"#94a3b8",fontSize:14}}, "No filings match your search."),
-      ...visible.map((f,i)=>
-        _rc('div', {key:f.id, onClick:()=>setSelected(selected&&selected.id===f.id?null:f),
-          style:{padding:"16px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",cursor:"pointer"}},
-          _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},
-            _rc('div', {style:{flex:1,marginRight:16}},
-              _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
-              _rc('div', {style:{display:"flex",gap:8,alignItems:"center"}},
-                _rc('span', {style:{padding:"2px 8px",background:"#f1f3f5",borderRadius:4,fontSize:11,fontWeight:500,color:"#64748b"}}, f.type),
-                _rc('span', {style:{fontSize:12,color:"#94a3b8"}}, f.date)
-              )
-            ),
-            f.risk!=="none" && _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
-          ),
-          selected&&selected.id===f.id && _rc('div', {style:{marginTop:12,padding:"12px 16px",background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#64748b",lineHeight:1.7}},
-            _rc('strong', null, "Filing type:"), " "+f.type, _rc('br'),
-            _rc('strong', null, "Filed:"), " "+f.date, _rc('br'),
-            _rc('strong', null, "Risk level:"), " "+(f.risk==="none"?"Standard":f.risk), _rc('br'),
-            _rc('a', {href:"https://www.sedarplus.ca",target:"_blank",rel:"noreferrer",style:{color:"#2563eb",fontSize:12,marginTop:8,display:"inline-block"}}, "View on SEDAR+ →")
-          )
-        )
-      )
-    )
+// ── LEARNING LOOP ─────────────────────────────────────────────────────────
+function LearningTab(){
+  const[feedback,setFeedback]=useState({});
+  const[newPattern,setNewPattern]=useState("");
+  const[patterns,setPatterns]=useState(LEARNING_PATTERNS);
+  const submitPattern=()=>{
+    if(!newPattern.trim())return;
+    setPatterns(p=>[...p,{bg:"#e0f2fe",text:newPattern}]);
+    setNewPattern("");
+  };
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:20}}>
+        <div>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Learning Loop</div>
+            <span style={{fontSize:9,fontWeight:700,padding:"3px 8px",borderRadius:5,background:"#f3f0ff",color:"#6d28d9"}}>AGENTIC AI</span>
+          </div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>What Sentris has learned about {COMPANY.ticker} — patterns that improve governance over time</div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:14}}>
+        {patterns.map((p,i)=>(
+          <div key={i} style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+            <div style={{height:4,background:p.bg}}/>
+            <div style={{padding:"14px 16px"}}>
+              <div style={{fontSize:11,fontWeight:600,color:"#7c3aed",marginBottom:6}}>Pattern #{i+1} detected</div>
+              <div style={{fontSize:12,color:"#0f172a",lineHeight:1.7,marginBottom:12}}>{p.text}</div>
+              <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                <div style={{fontSize:10,color:"#64748b",marginRight:4}}>Was this helpful?</div>
+                <div onClick={()=>setFeedback(f=>({...f,[i]:"yes"}))}
+                  style={{padding:"4px 10px",borderRadius:6,fontSize:10,cursor:"pointer",fontWeight:500,
+                    background:feedback[i]==="yes"?"#f0fdf4":"#f1f5f9",color:feedback[i]==="yes"?"#16a34a":"#64748b",
+                    border:feedback[i]==="yes"?"1px solid #16a34a":"1px solid transparent"}}>
+                  ✓ Yes
+                </div>
+                <div onClick={()=>setFeedback(f=>({...f,[i]:"no"}))}
+                  style={{padding:"4px 10px",borderRadius:6,fontSize:10,cursor:"pointer",fontWeight:500,
+                    background:feedback[i]==="no"?"#fef2f2":"#f1f5f9",color:feedback[i]==="no"?"#dc2626":"#64748b",
+                    border:feedback[i]==="no"?"1px solid #dc2626":"1px solid transparent"}}>
+                  ✗ No
+                </div>
+                {feedback[i]&&<span style={{fontSize:10,color:"#94a3b8",fontStyle:"italic"}}>Thanks — Sentris learns from this</span>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:"16px 20px",marginBottom:14}}>
+        <div style={{fontSize:12,fontWeight:600,color:"#0f172a",marginBottom:4}}>Add a pattern you've noticed</div>
+        <div style={{fontSize:11,color:"#64748b",marginBottom:12}}>Share your own observations and Sentris will incorporate them into its intelligence</div>
+        <textarea value={newPattern} onChange={e=>setNewPattern(e.target.value)} placeholder="e.g. We always underestimate how long counsel takes to review news releases — it's never less than 3 business days..."
+          style={{width:"100%",padding:"11px 14px",border:"1px solid #e0e3e8",borderRadius:9,fontSize:12,fontFamily:"DM Sans",lineHeight:1.6,outline:"none",resize:"vertical",minHeight:80}}/>
+        <button onClick={submitPattern}
+          style={{marginTop:10,padding:"9px 20px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+          Add to Learning Loop
+        </button>
+      </div>
+      <div style={{background:"#f3f0ff",borderRadius:10,padding:"14px 18px"}}>
+        <div style={{fontSize:11,fontWeight:600,color:"#6d28d9",marginBottom:6}}>How the Learning Loop works</div>
+        <div style={{fontSize:11,color:"#334155",lineHeight:1.7}}>
+          Sentris observes patterns in your compliance history, execution timing, and advisor workflows. Over time it builds a company-specific intelligence model — learning what goes wrong, what gets delayed, and what advisors need before they ask. The more you use Sentris, the smarter it gets about your specific company.
+        </div>
+      </div>
+    </div>
   );
 }
 
-// ── VAULT ──────────────────────────────────────────────────────────────────
-function VaultTab() {
-  const [docs, setDocs] = useState(DOCUMENTS_INIT);
-  const [dragging, setDragging] = useState(false);
-  const [viewMode, setViewMode] = useState("list");
-  const handleDrop = ev => {
-    ev.preventDefault(); setDragging(false);
-    const files = Array.from(ev.dataTransfer.files);
-    const newDocs = files.map((f,i)=>({id:docs.length+i+1,name:f.name.replace(/\.[^.]+$/,""),type:"Contract",uploaded:new Date().toISOString().split("T")[0],expiry:"—"}));
+// ── COMPLIANCE ────────────────────────────────────────────────────────────
+function ComplianceTab({deadlines,setDeadlines}){
+  const[filter,setFilter]=useState("all");
+  const[expanded,setExpanded]=useState(null);
+  const filters=["all","critical","urgent","warning","normal"];
+  const visible=filter==="all"?deadlines:deadlines.filter(d=>d.severity===filter);
+  const markComplete=id=>setDeadlines(p=>p.map(d=>d.id===id?{...d,status:"Complete",severity:"normal"}:d));
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Compliance Deadlines</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>{deadlines.filter(d=>d.status!=="Complete").length} active · {deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length} urgent</div>
+        </div>
+        <div style={{display:"flex",gap:6}}>
+          {filters.map(f=>(
+            <button key={f} onClick={()=>setFilter(f)}
+              style={{padding:"7px 14px",borderRadius:8,border:"1px solid",fontSize:11,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",textTransform:"capitalize",
+                background:filter===f?(f==="all"?"#0a1628":sevBg[f]):"#fff",
+                color:filter===f?(f==="all"?"#fff":sev[f]):"#64748b",
+                borderColor:filter===f?(f==="all"?"#0a1628":sev[f]):"#e0e3e8"}}>
+              {f==="all"?"All":f.charAt(0).toUpperCase()+f.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+        {visible.map((d,i)=>(
+          <div key={d.id}>
+            <div onClick={()=>setExpanded(expanded===d.id?null:d.id)}
+              style={{padding:"14px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,cursor:"pointer",opacity:d.status==="Complete"?0.55:1}}
+              onMouseEnter={e=>e.currentTarget.style.background="#fafbfc"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+              <div style={{width:9,height:9,borderRadius:"50%",background:d.status==="Complete"?"#16a34a":sev[d.severity],flexShrink:0}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:500,color:"#0f172a"}}>{d.title}</div>
+                <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{d.rule} · Due {d.due} · {d.owner}</div>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:d.status==="Complete"?"#f0fdf4":sevBg[d.severity],color:d.status==="Complete"?"#16a34a":sev[d.severity]}}>
+                  {d.status==="Complete"?"✓ Complete":d.status}
+                </span>
+                <span style={{fontSize:13,fontWeight:700,color:d.status==="Complete"?"#16a34a":sev[d.severity],minWidth:32,textAlign:"right"}}>
+                  {d.status==="Complete"?"—":`${d.daysLeft}d`}
+                </span>
+                <span style={{fontSize:11,color:"#94a3b8"}}>{expanded===d.id?"▲":"▼"}</span>
+              </div>
+            </div>
+            {expanded===d.id&&(
+              <div style={{padding:"14px 20px 18px 42px",background:"#fafbfc",borderBottom:"1px solid #f1f3f5"}}>
+                <div style={{fontSize:12,color:"#64748b",marginBottom:12,lineHeight:1.7}}>
+                  <strong style={{color:"#334155"}}>Regulatory reference:</strong> {d.rule}<br/>
+                  <strong style={{color:"#334155"}}>Owner:</strong> {d.owner}<br/>
+                  <strong style={{color:"#334155"}}>Due date:</strong> {d.due} ({d.daysLeft} days remaining)<br/>
+                  <strong style={{color:"#334155"}}>Context:</strong> {d.detail}
+                </div>
+                {d.status!=="Complete"&&(
+                  <div style={{display:"flex",gap:8}}>
+                    <button onClick={e=>{e.stopPropagation();markComplete(d.id);}}
+                      style={{padding:"8px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+                      ✓ Mark as Complete
+                    </button>
+                    <button style={{padding:"8px 18px",background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:8,fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans"}}>
+                      Ask Sentris AI →
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── FILINGS ───────────────────────────────────────────────────────────────
+function FilingsTab(){
+  const[search,setSearch]=useState("");
+  const[typeFilter,setType]=useState("All");
+  const[selected,setSelected]=useState(null);
+  const types=["All","News Release","Financial Statements","MD&A","Insider Report"];
+  const visible=FILINGS_DATA.filter(f=>(typeFilter==="All"||f.type===typeFilter)&&f.title.toLowerCase().includes(search.toLowerCase()));
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{fontSize:17,fontWeight:700,color:"#0f172a",marginBottom:3}}>SEDAR+ Filings</div>
+      <div style={{fontSize:12,color:"#64748b",marginBottom:18}}>{FILINGS_DATA.length} total filings on record for {COMPANY.ticker}</div>
+      <div style={{display:"flex",gap:10,marginBottom:14,flexWrap:"wrap"}}>
+        <input placeholder="Search filings..." value={search} onChange={e=>setSearch(e.target.value)}
+          style={{flex:1,minWidth:200,padding:"9px 14px",border:"1px solid #e0e3e8",borderRadius:9,fontSize:12,outline:"none",fontFamily:"DM Sans",background:"#f8f9fb"}}/>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {types.map(t=>(
+            <button key={t} onClick={()=>setType(t)}
+              style={{padding:"7px 13px",borderRadius:8,border:"1px solid",fontSize:11,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans",whiteSpace:"nowrap",
+                background:typeFilter===t?"#0a1628":"#fff",color:typeFilter===t?"#fff":"#64748b",borderColor:typeFilter===t?"#0a1628":"#e0e3e8"}}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+        {visible.length===0&&<div style={{padding:40,textAlign:"center",color:"#94a3b8",fontSize:13}}>No filings match your search.</div>}
+        {visible.map((f,i)=>(
+          <div key={f.id} onClick={()=>setSelected(selected?.id===f.id?null:f)}
+            style={{padding:"14px 20px",borderBottom:i<visible.length-1?"1px solid #f1f3f5":"none",cursor:"pointer",background:selected?.id===f.id?"#f8f9ff":"transparent"}}
+            onMouseEnter={e=>e.currentTarget.style.background=selected?.id===f.id?"#f8f9ff":"#fafbfc"}
+            onMouseLeave={e=>e.currentTarget.style.background=selected?.id===f.id?"#f8f9ff":"transparent"}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+              <div style={{flex:1,marginRight:14}}>
+                <div style={{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:4}}>{f.title}</div>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                  <span style={{padding:"2px 8px",background:"#f1f3f5",borderRadius:4,fontSize:10,fontWeight:500,color:"#64748b"}}>{f.type}</span>
+                  <span style={{fontSize:11,color:"#94a3b8"}}>{f.date}</span>
+                </div>
+              </div>
+              {f.risk!=="none"&&<span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}>{f.risk} risk</span>}
+            </div>
+            {selected?.id===f.id&&(
+              <div style={{marginTop:10,padding:"11px 14px",background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#64748b",lineHeight:1.7}}>
+                <strong>Filing type:</strong> {f.type} · <strong>Filed:</strong> {f.date} · <strong>Risk:</strong> {f.risk==="none"?"Standard":f.risk}<br/>
+                <a href="https://www.sedarplus.ca" target="_blank" rel="noreferrer" style={{color:"#2563eb",fontSize:12,marginTop:6,display:"inline-block"}}>View on SEDAR+ →</a>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── VAULT ─────────────────────────────────────────────────────────────────
+function VaultTab(){
+  const[docs,setDocs]=useState(DOCUMENTS_DATA);
+  const[dragging,setDragging]=useState(false);
+  const[view,setView]=useState("list");
+  const handleDrop=e=>{
+    e.preventDefault();setDragging(false);
+    const files=Array.from(e.dataTransfer.files);
+    const newDocs=files.map((f,i)=>({id:docs.length+i+1,name:f.name.replace(/\.[^.]+$/,""),type:"Contract",uploaded:new Date().toISOString().split("T")[0],expiry:"—"}));
     setDocs(p=>[...newDocs,...p]);
   };
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      _rc('div', null,
-        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Document Vault"),
-        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, docs.length+" documents stored")
-      ),
-      _rc('button', {onClick:()=>setViewMode(viewMode==="list"?"grid":"list"),
-        style:{padding:"8px 14px",background:"#f1f5f9",border:"none",borderRadius:8,fontSize:12,cursor:"pointer",fontFamily:"DM Sans",color:"#64748b"}},
-        viewMode==="list"?"⊞ Grid":"☰ List")
-    ),
-    _rc('div', {onDragOver:ev=>{ev.preventDefault();setDragging(true);}, onDragLeave:()=>setDragging(false), onDrop:handleDrop,
-      style:{border:`2px dashed ${dragging?"#2563eb":"#e0e3e8"}`,borderRadius:12,padding:28,textAlign:"center",marginBottom:20,background:dragging?"#eff6ff":"#fafbfc",transition:"all 0.2s",cursor:"pointer"}},
-      _rc('div', {style:{fontSize:28,marginBottom:8}}, "⬆"),
-      _rc('div', {style:{fontSize:13,fontWeight:500,color:dragging?"#2563eb":"#64748b"}}, "Drop files here to upload to vault"),
-      _rc('div', {style:{fontSize:11,color:"#94a3b8",marginTop:4}}, "PDF, DOCX, XLSX supported")
-    ),
-    viewMode==="list"
-      ? _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-          ...docs.map((d,i)=>{
-            const exp = d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
-            return _rc('div', {key:d.id, style:{padding:"14px 20px",borderBottom:i<docs.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:14,cursor:"pointer"}},
-              _rc('div', {style:{width:36,height:36,borderRadius:8,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0}}, docIcon[d.type]||"◧"),
-              _rc('div', {style:{flex:1,minWidth:0}},
-                _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, d.name),
-                _rc('div', {style:{fontSize:11,color:"#94a3b8",marginTop:2}}, d.type+" · Uploaded "+d.uploaded)
-              ),
-              exp
-                ? _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:"#fef2f2",color:"#dc2626"}}, "Exp: "+d.expiry)
-                : _rc('span', {style:{fontSize:11,color:"#94a3b8"}}, "Exp: "+d.expiry)
+  const docIcon={Contract:"◫",NDA:"◩","IP/License":"◈",Employment:"◧"};
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Document Vault</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>{docs.length} documents stored</div>
+        </div>
+        <button onClick={()=>setView(view==="list"?"grid":"list")}
+          style={{padding:"8px 14px",background:"#f1f5f9",border:"none",borderRadius:8,fontSize:12,cursor:"pointer",fontFamily:"DM Sans",color:"#64748b"}}>
+          {view==="list"?"⊞ Grid":"☰ List"}
+        </button>
+      </div>
+      <div onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={handleDrop}
+        style={{border:`2px dashed ${dragging?"#2563eb":"#e0e3e8"}`,borderRadius:10,padding:24,textAlign:"center",marginBottom:18,background:dragging?"#eff6ff":"#fafbfc",transition:"all 0.2s",cursor:"pointer"}}>
+        <div style={{fontSize:24,marginBottom:6}}>⬆</div>
+        <div style={{fontSize:13,fontWeight:500,color:dragging?"#2563eb":"#64748b"}}>Drop files here to upload to vault</div>
+        <div style={{fontSize:11,color:"#94a3b8",marginTop:3}}>PDF, DOCX, XLSX supported</div>
+      </div>
+      {view==="list"?(
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+          {docs.map((d,i)=>{
+            const exp=d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
+            return(
+              <div key={d.id} style={{padding:"12px 20px",borderBottom:i<docs.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}}
+                onMouseEnter={e=>e.currentTarget.style.background="#fafbfc"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                <div style={{width:34,height:34,borderRadius:7,background:"#f1f3f5",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,flexShrink:0}}>{docIcon[d.type]||"◧"}</div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:12,fontWeight:500,color:"#0f172a",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.name}</div>
+                  <div style={{fontSize:10,color:"#94a3b8",marginTop:2}}>{d.type} · Uploaded {d.uploaded}</div>
+                </div>
+                {exp?<span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:"#fef2f2",color:"#dc2626"}}>Exp: {d.expiry}</span>
+                  :<span style={{fontSize:10,color:"#94a3b8"}}>Exp: {d.expiry}</span>}
+              </div>
             );
-          })
-        )
-      : _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}},
-          ...docs.map(d=>{
-            const exp = d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
-            return _rc('div', {key:d.id, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:16,cursor:"pointer"}},
-              _rc('div', {style:{fontSize:28,marginBottom:10}}, docIcon[d.type]||"◧"),
-              _rc('div', {style:{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:4}}, d.name),
-              _rc('div', {style:{fontSize:11,color:"#94a3b8",marginBottom:8}}, d.type),
-              exp && _rc('span', {style:{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:4,background:"#fef2f2",color:"#dc2626"}}, "Expiring soon")
+          })}
+        </div>
+      ):(
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12}}>
+          {docs.map(d=>{
+            const exp=d.expiry!=="—"&&new Date(d.expiry)<new Date(Date.now()+90*86400000);
+            return(
+              <div key={d.id} style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:14,cursor:"pointer"}}
+                onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 12px rgba(0,0,0,0.06)"}
+                onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}>
+                <div style={{fontSize:26,marginBottom:8}}>{docIcon[d.type]||"◧"}</div>
+                <div style={{fontSize:12,fontWeight:500,color:"#0f172a",marginBottom:3}}>{d.name}</div>
+                <div style={{fontSize:10,color:"#94a3b8",marginBottom:6}}>{d.type}</div>
+                {exp&&<span style={{fontSize:9,fontWeight:600,padding:"2px 7px",borderRadius:4,background:"#fef2f2",color:"#dc2626"}}>Expiring soon</span>}
+              </div>
             );
-          })
-        )
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
-// ── ANNOUNCEMENTS ──────────────────────────────────────────────────────────
-function AnnounceTab() {
-  const [showModal, setShowModal] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [generating, setGenerating] = useState(false);
-  const releases = FILINGS.filter(f=>f.type==="News Release");
-  const generateDraft = async () => {
+// ── BOARD & GOVERNANCE ────────────────────────────────────────────────────
+function BoardTab(){
+  const[items,setItems]=useState(BOARD_ITEMS);
+  const[showAdd,setShowAdd]=useState(false);
+  const[form,setForm]=useState({title:"",type:"Resolution",due:""});
+  const addItem=()=>{
+    if(!form.title)return;
+    setItems(p=>[...p,{...form,status:"Not Started",color:"#64748b",bg:"#f8f9fb"}]);
+    setForm({title:"",type:"Resolution",due:""});setShowAdd(false);
+  };
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Board & Governance</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Board packets, resolutions, and approvals for {COMPANY.name}</div>
+        </div>
+        <button onClick={()=>setShowAdd(!showAdd)}
+          style={{padding:"9px 18px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+          + New Board Item
+        </button>
+      </div>
+      {showAdd&&(
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:18,marginBottom:16}}>
+          <div style={{fontSize:13,fontWeight:600,color:"#0f172a",marginBottom:12}}>New Board Item</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+            {[["Title","title","e.g. Q3 Budget Resolution"],["Type","type","Resolution"],["Due Date","due","YYYY-MM-DD"]].map(([label,key,ph])=>(
+              <div key={key}>
+                <div style={{fontSize:10,fontWeight:500,color:"#64748b",marginBottom:4}}>{label}</div>
+                <input value={form[key]} onChange={e=>setForm(p=>({...p,[key]:e.target.value}))} placeholder={ph}
+                  style={{width:"100%",padding:"9px 11px",border:"1px solid #e0e3e8",borderRadius:7,fontSize:12,outline:"none",fontFamily:"DM Sans"}}/>
+              </div>
+            ))}
+          </div>
+          <button onClick={addItem} style={{marginTop:12,padding:"9px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>Add Item</button>
+        </div>
+      )}
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+        {items.map((item,i)=>(
+          <div key={i} style={{padding:"14px 20px",borderBottom:i<items.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,opacity:item.done?0.5:1}}>
+            <div style={{width:9,height:9,borderRadius:"50%",background:item.color,flexShrink:0}}/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:500,color:"#0f172a",textDecoration:item.done?"line-through":"none"}}>{item.title}</div>
+              <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{item.type} · Due {item.due}</div>
+            </div>
+            <span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:item.bg,color:item.color}}>{item.status}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── CAPITAL READINESS ─────────────────────────────────────────────────────
+function CapitalTab(){
+  const[checks,setChecks]=useState(CAPITAL_CHECKS);
+  const done=checks.filter(c=>c.done===true).length;
+  const score=Math.round((done/checks.length)*100);
+  const toggle=i=>setChecks(p=>p.map((c,j)=>j===i?{...c,done:c.done===true?false:true}:c));
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:18,gap:16}}>
+        <div style={{flex:1}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Capital Readiness</div>
+            <span style={{fontSize:16,fontWeight:700,color:"#2563eb"}}>{score}%</span>
+          </div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Is {COMPANY.ticker} ready for investor engagement right now?</div>
+          <div style={{marginTop:10,background:"#e0e3e8",borderRadius:4,height:7,overflow:"hidden",maxWidth:400}}>
+            <div style={{width:`${score}%`,background:score>=80?"#16a34a":score>=60?"#2563eb":"#ea580c",height:"100%",borderRadius:4,transition:"width 0.4s"}}/>
+          </div>
+        </div>
+        <AIPanel compact={true}/>
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden",marginBottom:14}}>
+        {checks.map((c,i)=>(
+          <div key={i} onClick={()=>toggle(i)}
+            style={{padding:"13px 20px",borderBottom:i<checks.length-1?"1px solid #f1f3f5":"none",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}}
+            onMouseEnter={e=>e.currentTarget.style.background="#fafbfc"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+            <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${c.done===true?"#16a34a":c.done===false?"#dc2626":"#d97706"}`,
+              background:c.done===true?"#f0fdf4":c.done===false?"#fef2f2":"#fffbeb",
+              display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:12,fontWeight:700,
+              color:c.done===true?"#16a34a":c.done===false?"#dc2626":"#d97706"}}>
+              {c.done===true?"✓":c.done===false?"✗":"~"}
+            </div>
+            <div style={{flex:1,fontSize:13,fontWeight:500,color:"#0f172a"}}>{c.label}</div>
+            <div style={{fontSize:10,color:"#94a3b8"}}>Click to toggle</div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#eff6ff",borderRadius:10,padding:"14px 18px"}}>
+        <div style={{fontSize:11,fontWeight:600,color:"#1e40af",marginBottom:6}}>What capital readiness means</div>
+        <div style={{fontSize:11,color:"#334155",lineHeight:1.7}}>
+          Capital cannot keep taking high-growth companies into public markets and expecting them to perform without an operating system. Sentris answers one simple question: are all systems go? If not — what is missing, who owns it, and what does counsel need?
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── ANNOUNCEMENTS ─────────────────────────────────────────────────────────
+function AnnounceTab(){
+  const[showModal,setShowModal]=useState(false);
+  const[draft,setDraft]=useState("");
+  const[generating,setGenerating]=useState(false);
+  const releases=FILINGS_DATA.filter(f=>f.type==="News Release");
+  const generateDraft=async()=>{
     setGenerating(true);
-    const apiKey = window.CAIRN_API_KEY;
-    if (!apiKey) {
-      setTimeout(()=>{ setDraft("⚠️ Add your Anthropic API key to enable AI drafting.\n\nSample template:\n\nMINERAL EXPLORATION CORP. ANNOUNCES [SUBJECT]\n\nVancouver, BC — Mineral Exploration Corp. (CSE: MNRL) today announced...\n\nFor further information:\nJames Chen, CEO\nMineral Exploration Corp."); setGenerating(false); },1000);
-      return;
+    const apiKey=window.SENTRIS_API_KEY;
+    if(!apiKey){
+      setTimeout(()=>{
+        setDraft("MINERAL EXPLORATION CORP. ANNOUNCES [SUBJECT]\n\nVancouver, BC — [DATE] — Mineral Exploration Corp. (CSE: MNRL) (the \"Company\") today announced [KEY FACT].\n\n[BODY PARAGRAPH — supporting detail, context, and technical information]\n\n[QUOTE — CEO or Director quote on significance]\n\nAbout Mineral Exploration Corp.\nMineral Exploration Corp. is a Canadian mineral exploration company listed on the Canadian Securities Exchange under the symbol MNRL.\n\nFor further information:\nMichael Callas, CEO\nMineral Exploration Corp.\nNeither the Canadian Securities Exchange nor its Regulation Services Provider accepts responsibility for the adequacy or accuracy of this release.");
+        setGenerating(false);
+      },1000);return;
     }
-    try {
-      const res = await fetch("https://api.anthropic.com/v1/messages",{
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
         method:"POST",
         headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:600,messages:[{role:"user",content:"Draft a short CSE-compliant news release template for Mineral Exploration Corp. (CSE: MNRL). Include placeholder brackets. Under 250 words."}]})
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:600,messages:[{role:"user",content:"Draft a CSE-compliant news release template for Mineral Exploration Corp. (CSE: MNRL), CEO Michael Callas. Include all required boilerplate, placeholder brackets for key facts, and a forward-looking statements disclaimer. Under 300 words."}]})
       });
-      const data = await res.json();
-      setDraft(data.content&&data.content[0]&&data.content[0].text||"");
-    } catch(ex) { setDraft("Error generating draft. Please try again."); }
+      const data=await res.json();
+      setDraft(data.content?.[0]?.text||"");
+    }catch{setDraft("Error generating draft. Please try again.");}
     setGenerating(false);
   };
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      _rc('div', null,
-        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Announcements"),
-        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "News release history for "+COMPANY.ticker)
-      ),
-      _rc('button', {onClick:()=>setShowModal(true),
-        style:{padding:"10px 20px",background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
-        "+ Draft New Announcement")
-    ),
-    _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",overflow:"hidden"}},
-      ...releases.map((f,i)=>
-        _rc('div', {key:f.id, style:{padding:"18px 20px",borderBottom:i<releases.length-1?"1px solid #f1f3f5":"none",display:"flex",gap:16,alignItems:"flex-start"}},
-          _rc('div', {style:{width:2,background:riskColor[f.risk]||"#94a3b8",borderRadius:2,alignSelf:"stretch",flexShrink:0,minHeight:40}}),
-          _rc('div', {style:{flex:1}},
-            _rc('div', {style:{fontSize:14,fontWeight:500,color:"#0f172a",marginBottom:4}}, f.title),
-            _rc('div', {style:{fontSize:12,color:"#94a3b8"}}, f.date+" · SEDAR+ Filed")
-          ),
-          f.risk!=="none" && _rc('span', {style:{fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}, f.risk+" risk")
-        )
-      )
-    ),
-    showModal && _rc('div', {style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},
-      _rc('div', {style:{background:"#fff",borderRadius:16,width:560,maxHeight:"80vh",overflow:"auto",padding:28}},
-        _rc('div', {style:{display:"flex",justifyContent:"space-between",marginBottom:16}},
-          _rc('div', {style:{fontSize:16,fontWeight:700,color:"#0f172a"}}, "Draft New Announcement"),
-          _rc('button', {onClick:()=>setShowModal(false), style:{background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#94a3b8"}}, "✕")
-        ),
-        _rc('textarea', {value:draft, onChange:ev=>setDraft(ev.target.value), placeholder:"Write your announcement here, or click Generate Draft below...",
-          style:{width:"100%",minHeight:240,padding:14,border:"1px solid #e0e3e8",borderRadius:10,fontSize:13,fontFamily:"DM Sans",lineHeight:1.6,outline:"none",resize:"vertical"}}),
-        _rc('div', {style:{display:"flex",gap:10,marginTop:14}},
-          _rc('button', {onClick:generateDraft, disabled:generating,
-            style:{flex:1,padding:10,background:generating?"#94a3b8":"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:generating?"not-allowed":"pointer",fontFamily:"DM Sans"}},
-            generating?"Generating…":"✦ Generate Draft with AI"),
-          _rc('button', {onClick:()=>setShowModal(false),
-            style:{padding:"10px 20px",background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:10,fontSize:13,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans"}},
-            "Close")
-        )
-      )
-    )
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Announcements</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>News release history and drafting for {COMPANY.ticker}</div>
+        </div>
+        <button onClick={()=>setShowModal(true)}
+          style={{padding:"9px 18px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+          + Draft New Announcement
+        </button>
+      </div>
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden",marginBottom:14}}>
+        {releases.map((f,i)=>(
+          <div key={f.id} style={{padding:"14px 20px",borderBottom:i<releases.length-1?"1px solid #f1f3f5":"none",display:"flex",gap:14,alignItems:"flex-start"}}>
+            <div style={{width:3,background:riskColor[f.risk]||"#94a3b8",borderRadius:2,alignSelf:"stretch",flexShrink:0,minHeight:36}}/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:500,color:"#0f172a",marginBottom:3}}>{f.title}</div>
+              <div style={{fontSize:11,color:"#94a3b8"}}>{f.date} · SEDAR+ Filed</div>
+            </div>
+            {f.risk!=="none"&&<span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:f.risk==="medium"?"#fffbeb":"#f0fdf4",color:riskColor[f.risk]}}>{f.risk} risk</span>}
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#fffbeb",borderRadius:10,padding:"12px 16px"}}>
+        <div style={{fontSize:11,fontWeight:600,color:"#92400e",marginBottom:4}}>Counsel routing reminder</div>
+        <div style={{fontSize:11,color:"#334155",lineHeight:1.6}}>All news releases must be reviewed by Cassels Brock before filing. Sentris has learned that releases sent fewer than 5 business days before publication require rewrites 80% of the time — plan accordingly.</div>
+      </div>
+      {showModal&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}}>
+          <div style={{background:"#fff",borderRadius:14,width:580,maxHeight:"82vh",overflow:"auto",padding:26,animation:"fadein 0.2s ease"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:14}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#0f172a"}}>Draft New Announcement</div>
+              <button onClick={()=>setShowModal(false)} style={{background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#94a3b8"}}>✕</button>
+            </div>
+            <textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write your announcement here, or click Generate Draft with AI below..."
+              style={{width:"100%",minHeight:260,padding:13,border:"1px solid #e0e3e8",borderRadius:9,fontSize:12,fontFamily:"DM Sans",lineHeight:1.6,outline:"none",resize:"vertical"}}/>
+            <div style={{display:"flex",gap:9,marginTop:12}}>
+              <button onClick={generateDraft} disabled={generating}
+                style={{flex:1,padding:10,background:generating?"#94a3b8":"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:generating?"not-allowed":"pointer",fontFamily:"DM Sans"}}>
+                {generating?"Generating…":"✦ Generate Draft with AI"}
+              </button>
+              <button onClick={()=>setShowModal(false)}
+                style={{padding:"10px 18px",background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:9,fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"DM Sans"}}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-// ── ADVISORS ───────────────────────────────────────────────────────────────
-function AdvisorsTab() {
-  const [advisors, setAdvisors] = useState(ADVISORS);
-  const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({role:"",name:"",contact:""});
-  const addAdvisor = () => {
-    if (!form.name) return;
-    setAdvisors(p=>[...p,{...form,initials:form.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}]);
-    setForm({role:"",name:"",contact:""}); setShowAdd(false);
+// ── EXECUTION TRACKER ─────────────────────────────────────────────────────
+function ExecutionTab(){
+  const[tasks,setTasks]=useState(EXECUTION_TASKS);
+  const[showAdd,setShowAdd]=useState(false);
+  const[form,setForm]=useState({title:"",owner:"",due:""});
+  const addTask=()=>{
+    if(!form.title)return;
+    setTasks(p=>[...p,{...form,status:"Pending",statusColor:"#d97706",statusBg:"#fffbeb"}]);
+    setForm({title:"",owner:"",due:""});setShowAdd(false);
   };
-  return _rc('div', {style:{padding:"24px 28px",flex:1,overflow:"auto"}},
-    _rc('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-      _rc('div', null,
-        _rc('div', {style:{fontSize:18,fontWeight:700,color:"#0f172a"}}, "Professional Advisors"),
-        _rc('div', {style:{fontSize:13,color:"#64748b",marginTop:2}}, "Service providers for "+COMPANY.name)
-      ),
-      _rc('button', {onClick:()=>setShowAdd(!showAdd),
-        style:{padding:"10px 20px",background:"#0c1929",color:"#fff",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}},
-        "+ Add Advisor")
-    ),
-    showAdd && _rc('div', {style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,marginBottom:20}},
-      _rc('div', {style:{fontSize:14,fontWeight:600,color:"#0f172a",marginBottom:14}}, "New Advisor"),
-      _rc('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
-        ...[["Role","role","e.g. Legal Counsel"],["Name","name","Firm or person name"],["Contact","contact","email@example.com"]].map(([label,key,ph])=>
-          _rc('div', {key:key},
-            _rc('div', {style:{fontSize:11,fontWeight:500,color:"#64748b",marginBottom:4}}, label),
-            _rc('input', {value:form[key], onChange:ev=>setForm(p=>({...p,[key]:ev.target.value})), placeholder:ph,
-              style:{width:"100%",padding:"10px 12px",border:"1px solid #e0e3e8",borderRadius:8,fontSize:13,outline:"none",fontFamily:"DM Sans"}})
-          )
-        )
-      ),
-      _rc('button', {onClick:addAdvisor, style:{marginTop:14,padding:"10px 20px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}, "Add Advisor")
-    ),
-    _rc('div', {style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:16}},
-      ...advisors.map((a,i)=>
-        _rc('div', {key:i, style:{background:"#fff",borderRadius:12,border:"1px solid #e8eaed",padding:20,display:"flex",gap:16,alignItems:"flex-start"}},
-          _rc('div', {style:{width:44,height:44,borderRadius:10,background:"#0c1929",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:700,color:"#64b5f6",flexShrink:0}}, a.initials),
-          _rc('div', {style:{flex:1}},
-            _rc('div', {style:{fontSize:11,fontWeight:500,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:2}}, a.role),
-            _rc('div', {style:{fontSize:15,fontWeight:600,color:"#0f172a",marginBottom:4}}, a.name),
-            _rc('div', {style:{fontSize:12,color:"#2563eb"}}, a.contact)
-          )
-        )
-      )
-    )
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Execution Tracker</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Who owns what, what is blocked, what is done</div>
+        </div>
+        <button onClick={()=>setShowAdd(!showAdd)}
+          style={{padding:"9px 18px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+          + Add Task
+        </button>
+      </div>
+      {showAdd&&(
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:16,marginBottom:14}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+            {[["Task","title","e.g. Draft investor deck"],["Owner","owner","Name or firm"],["Due","due","e.g. Jun 20"]].map(([label,key,ph])=>(
+              <div key={key}>
+                <div style={{fontSize:10,fontWeight:500,color:"#64748b",marginBottom:4}}>{label}</div>
+                <input value={form[key]} onChange={e=>setForm(p=>({...p,[key]:e.target.value}))} placeholder={ph}
+                  style={{width:"100%",padding:"9px 11px",border:"1px solid #e0e3e8",borderRadius:7,fontSize:12,outline:"none",fontFamily:"DM Sans"}}/>
+              </div>
+            ))}
+          </div>
+          <button onClick={addTask} style={{marginTop:11,padding:"9px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>Add Task</button>
+        </div>
+      )}
+      <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",overflow:"hidden"}}>
+        {tasks.map((t,i)=>(
+          <div key={i} style={{padding:"13px 20px",borderBottom:i<tasks.length-1?"1px solid #f1f3f5":"none",opacity:t.done?0.5:1}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:4}}>
+              <div style={{fontSize:13,fontWeight:500,color:"#0f172a",textDecoration:t.done?"line-through":"none",flex:1,marginRight:10}}>{t.title}</div>
+              <span style={{fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:6,background:t.statusBg,color:t.statusColor,flexShrink:0}}>{t.status}</span>
+            </div>
+            <div style={{fontSize:11,color:"#94a3b8"}}>{t.owner} · Due {t.due}</div>
+            {t.blocker&&<div style={{marginTop:6,padding:"5px 10px",background:"#fef2f2",borderRadius:6,fontSize:10,color:"#dc2626"}}>⚠ {t.blocker}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
-// ── ROOT ───────────────────────────────────────────────────────────────────
-function App() {
-  const [authed, setAuthed] = useState(()=>{try{return sessionStorage.getItem("cairn_auth")==="1";}catch(ex){return false;}});
-  const [tab, setTab] = useState("dashboard");
-  const [q, setQ] = useState("");
-  const [deadlines, setDeadlines] = useState(DEADLINES_INIT);
+// ── ADVISORS ──────────────────────────────────────────────────────────────
+function AdvisorsTab(){
+  const[advisors,setAdvisors]=useState(ADVISORS_DATA);
+  const[showAdd,setShowAdd]=useState(false);
+  const[form,setForm]=useState({role:"",name:"",contact:""});
+  const addAdvisor=()=>{
+    if(!form.name)return;
+    setAdvisors(p=>[...p,{...form,initials:form.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase(),color:"#1e3a5f"}]);
+    setForm({role:"",name:"",contact:""});setShowAdd(false);
+  };
+  return(
+    <div style={{padding:"22px 24px",flex:1,overflow:"auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+        <div>
+          <div style={{fontSize:17,fontWeight:700,color:"#0f172a"}}>Advisors & Counsel</div>
+          <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Professional service providers for {COMPANY.name}</div>
+        </div>
+        <button onClick={()=>setShowAdd(!showAdd)}
+          style={{padding:"9px 18px",background:"#0a1628",color:"#fff",border:"none",borderRadius:9,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>
+          + Add Advisor
+        </button>
+      </div>
+      {showAdd&&(
+        <div style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:16,marginBottom:14}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+            {[["Role","role","e.g. IR Firm"],["Name","name","Firm or person"],["Contact","contact","email@example.com"]].map(([label,key,ph])=>(
+              <div key={key}>
+                <div style={{fontSize:10,fontWeight:500,color:"#64748b",marginBottom:4}}>{label}</div>
+                <input value={form[key]} onChange={e=>setForm(p=>({...p,[key]:e.target.value}))} placeholder={ph}
+                  style={{width:"100%",padding:"9px 11px",border:"1px solid #e0e3e8",borderRadius:7,fontSize:12,outline:"none",fontFamily:"DM Sans"}}/>
+              </div>
+            ))}
+          </div>
+          <button onClick={addAdvisor} style={{marginTop:11,padding:"9px 18px",background:"#16a34a",color:"#fff",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"DM Sans"}}>Add Advisor</button>
+        </div>
+      )}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:14}}>
+        {advisors.map((a,i)=>(
+          <div key={i} style={{background:"#fff",borderRadius:10,border:"1px solid #e8eaed",padding:18,display:"flex",gap:14,alignItems:"flex-start"}}>
+            <div style={{width:42,height:42,borderRadius:9,background:a.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,color:"#64b5f6",flexShrink:0}}>{a.initials}</div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:10,fontWeight:500,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:2}}>{a.role}</div>
+              <div style={{fontSize:14,fontWeight:600,color:"#0f172a",marginBottom:4}}>{a.name}</div>
+              <div style={{fontSize:11,color:"#2563eb"}}>{a.contact}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-  const login = () => { try{sessionStorage.setItem("cairn_auth","1");}catch(ex){} setAuthed(true); };
-  if (!authed) return _rc(Login, {onLogin:login});
+// ── ROOT ──────────────────────────────────────────────────────────────────
+function App(){
+  const[authed,setAuthed]=useState(()=>sessionStorage.getItem("sentris_auth")==="1");
+  const[tab,setTab]=useState("dashboard");
+  const[q,setQ]=useState("");
+  const[deadlines,setDeadlines]=useState(DEADLINES_DATA);
 
-  const urgentCount = deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length;
+  const login=()=>{sessionStorage.setItem("sentris_auth","1");setAuthed(true);};
+  if(!authed)return <Login onLogin={login}/>;
 
-  const renderTab = () => {
-    switch(tab) {
-      case "dashboard":  return _rc(DashboardTab, {deadlines, setTab});
-      case "compliance": return _rc(ComplianceTab, {deadlines, setDeadlines});
-      case "filings":    return _rc(FilingsTab);
-      case "vault":      return _rc(VaultTab);
-      case "announce":   return _rc(AnnounceTab);
-      case "advisors":   return _rc(AdvisorsTab);
-      default:           return _rc(DashboardTab, {deadlines, setTab});
+  const urgentCount=deadlines.filter(d=>(d.severity==="critical"||d.severity==="urgent")&&d.status!=="Complete").length;
+
+  const renderTab=()=>{
+    switch(tab){
+      case"dashboard":  return<DashboardTab deadlines={deadlines} setTab={setTab}/>;
+      case"radar":      return<RadarTab/>;
+      case"learning":   return<LearningTab/>;
+      case"compliance": return<ComplianceTab deadlines={deadlines} setDeadlines={setDeadlines}/>;
+      case"filings":    return<FilingsTab/>;
+      case"vault":      return<VaultTab/>;
+      case"board":      return<BoardTab/>;
+      case"capital":    return<CapitalTab/>;
+      case"announce":   return<AnnounceTab/>;
+      case"execution":  return<ExecutionTab/>;
+      case"advisors":   return<AdvisorsTab/>;
+      default:          return<DashboardTab deadlines={deadlines} setTab={setTab}/>;
     }
   };
 
-  return _rc('div', {style:{fontFamily:"'DM Sans',sans-serif",display:"flex",height:"100vh",overflow:"hidden",background:"#f8f9fb"}},
-    _rc(Sidebar, {active:tab, setActive:setTab, urgentCount}),
-    _rc('div', {style:{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}},
-      _rc(TopBar, {q, setQ, setTab, deadlines}),
-      _rc('div', {style:{flex:1,overflow:"auto"}}, renderTab())
-    )
+  return(
+    <div style={{fontFamily:"'DM Sans',system-ui,sans-serif",display:"flex",height:"100vh",overflow:"hidden",background:"#f0f2f5"}}>
+      <Sidebar active={tab} setActive={setTab} urgentCount={urgentCount}/>
+      <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column",minWidth:0}}>
+        <TopBar q={q} setQ={setQ} setTab={setTab} deadlines={deadlines}/>
+        <div style={{flex:1,overflow:"auto"}}>{renderTab()}</div>
+      </div>
+    </div>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(_rc(App));
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
   </script>
 </body>
 </html>
